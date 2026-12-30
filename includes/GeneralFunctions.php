@@ -709,6 +709,11 @@ function errorHandler($errno, $errstr, $errfile, $errline)
     if (!($errno & error_reporting())) {
         return false;
     }
+
+    // Ignore PHP deprecation notices (needed for PHP 8.2 compatibility)
+    if ($errno === E_DEPRECATED || $errno === E_USER_DEPRECATED) {
+        return false;
+    }
 	
 	throw new ErrorException($errstr, 0, $errno, $errfile, $errline);
 }
