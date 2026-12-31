@@ -689,7 +689,7 @@ $LNG['nws_from']                                     = '发布者';
 $LNG['nws_del']                                      = '删除';
 $LNG['nws_confirm']                                  = '你确定要移除新闻 %s 吗？';
 $LNG['nws_create']                                   = '创建新闻';
-$LNG['nws_content']                                  = '联系';
+$LNG['nws_content']                                  = '内容';
 //{IDs_0051} 消息搜索
 $LNG['ml_sender']                                    = '发件人';
 $LNG['ml_receiver']                                  = '收件人';
