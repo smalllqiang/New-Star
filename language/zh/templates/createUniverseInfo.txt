@@ -1,0 +1,12 @@
+<div class="left">
+<h2>多宇宙的信息支持</h2>
+<p>2Moons 可完美支持多宇宙, 你必须根据需求配置网络服务器。</p>
+<p>你可以从信息按钮找到你是属于哪种服务器，如果不确定的话最好问一下你的托管公司的朋友</p>
+<h3>Apache</h3>
+<p>如果你正在Apache服务器上运行, 你必须手动注释掉文件.htacces的48-51行在main shipping characters(移除路线).<br>
+此外, mod_rewrite 也需要修改.</p>
+<h3>nginx</h3>
+<p>如果在nginx服务器上运行, vhost的配置文件需要直接重写规则以拓展:</p>
+<p><code>{NGINX-CODE}</code></p>
+<p>轻松的将代码粘贴到带有 "server_name"的行下方.</p>
+</div>
