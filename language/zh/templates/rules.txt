@@ -1,64 +1,64 @@
 <ul id="rules">
 	<li>
-		<h1>1. Accounts</h1>
-		<p>Each player is allowed to control a single account. Each account is entitled to be played by a single player at a time, account sitting being the only exception.
-Account sitting entitles a given player to have his account watched over under the following regulations:
+		<h1>1. 账户</h1>
+		<p>每位玩家只能控制一个账户。每个账户在同一时间只能由一名玩家游玩，账户代管是唯一的例外。
+账户代管是指某位玩家可按照以下规定，让自己的账户由他人代为照看：
 <br />
-<br />- Support must be informed before the sitting takes place, by opening a ticket.
-<br />- No Fleet movements are allowed while the account is being sat unless an attack that may raid or crash the account is incoming, in which case you may save your fleet(s) by deploying or transporting to a planet or to a moon owned by the account being sat. You may not ninja an incoming attack in cases where you would need to move a fleet for it.
-<br />- An account may only be sat for a maximum period of 48 continuous hours (admin permission needs to be obtained in cases where a time extension is needed).
-<br /><br />The sitter may, on the account being sat and while the sitting period lasts:
+<br />- 在代管开始前，必须通过提交工单通知管理员。
+<br />- 账户被代管期间，不允许进行任何舰队行动；除非有可能会掠夺或撞毁该账户的进攻舰队正在来袭，此时你可以通过部署或运输，将舰队转移到被代管账户拥有的行星或月球上进行避险。如果为了反杀来袭攻击而需要移动舰队，则不允许这样做。
+<br />- 一个账户最多只能连续被代管48小时（如需延长时间，必须获得管理员许可）。
+<br /><br />在代管期间，代管人可以对被代管账户进行以下操作：
 
-<br />- Spend Resources on buildings or researches.
-<br />- Fleetsave any ship that imminently endangered by an incoming attacking fleet, only with a deployment or transport mission to one of the accounts own planets.
-<br />- Place an account into vacation mode.
+<br />- 花费资源建造建筑或进行研究。
+<br />- 对任何即将受到来袭攻击舰队威胁的舰船进行舰队避险，但只能以部署或运输任务派往该账户自己拥有的行星。
+<br />- 将账户设为假期模式。
 
-<br /><br />The sitter may not:
+<br /><br />代管人不得：
 
-<br />- Transport resources, neither between planets/moons of the account being sat, nor to any other planet/moon.
-<br />- Spend Resources on defensive structures or ships.
-<br />- Sit an account if he sat another one within the previous 7 days.
-<br />- Sit an account that was sat within the previous 7 days.
-<br />- Remove an account from vacation mode.</p>
+<br />- 运输资源，既不得在被代管账户的行星/月球之间运输，也不得运输到任何其他行星/月球。
+<br />- 花费资源建造防御设施或舰船。
+<br />- 如果在前7天内已经代管过另一个账户，则不得再代管账户。
+<br />- 不得代管在过去7天内曾被代管过的账户。
+<br />- 将账户解除假期模式。</p>
 	</li>
 	<li>
-		<h1>2. Pushing</h1>
-		<p>It is not allowed for any account to obtain unfair profit out of a lower ranked account in a matter of resources.
-This includes but is not limited to:
+		<h1>2. 资源输送（Pushing）</h1>
+		<p>不允许任何账户以获取不公平资源收益为目的，从排名较低的账户中获利。
+包括但不限于：
 
-<br />- Resources sent from a lower ranked account to a higher ranked one with nothing tangible in return.
-<br />- A player crashing his fleet into a higher ranked one for the higher ranked one to keep the Debris Field, and thus profiting from it.
-<br />- Loans that are not returned within 48 hours.
-<br />- Trades in which the higher ranked player does not return the resources within 48 hours.
-<br />- Players answering to a higher ranked player extortion by paying resources.
-<br />- Trades that mean an unfair profit to the higher ranked player by falling outside the following range of ratios:
+<br />- 从排名较低的账户向排名较高的账户发送资源，且没有任何实质性回报。
+<br />- 玩家故意让舰队撞向排名较高的账户的舰队，使排名较高的账户获得残骸场并从中获利。
+<br />- 借款未在48小时内归还。
+<br />- 排名较高的玩家未在48小时内归还资源的交易。
+<br />- 玩家因排名较高玩家的敲诈勒索而支付资源。
+<br />- 交易比例超出以下范围，从而使排名较高的玩家获得不公平收益：
 <br />
-<br />3:2:1 Where each unit of deuterium is worth 2 units of crystal or 3 units of metal.
-<br />2:1:1 Where each unit of deuterium is worth 1 unit of crystal or 2 units of metal.</p>
+<br />3:2:1 即每单位重氢价值2单位晶体或3单位金属。
+<br />2:1:1 即每单位重氢价值1单位晶体或2单位金属。</p>
 	</li>
 	<li>
-		<h1>3. Bashing</h1>
-		<p>It is not allowed to attack any given planet or moon owned by a player over 6 times in a single 24 hours period.
-Bashing is only allowed when your Alliance is at war with another Alliance. The war must be announced in the forum and both leaders must agree to the terms.
-The bashing rule only applies for active users and excludes misile attacks and espionage missions.</p>
+		<h1>3. 过度攻击（Bashing）</h1>
+		<p>不允许在单个24小时周期内对同一名玩家拥有的任意行星或月球攻击超过6次。
+只有在你的联盟与另一个联盟处于战争状态时，才允许进行过度攻击。战争必须在论坛上宣布，并且双方领袖必须同意相关条款。
+过度攻击规则仅适用于活跃用户，不包括导弹攻击和间谍任务。</p>
 	</li>
 	<li>
-		<h1>4. Bugusing</h1>
-		<p>Using a bug for anyones profit intentionally or not reporting a bug intentionally is strictly forbidden.</p>
+		<h1>4. 利用Bug</h1>
+		<p>严禁利用Bug为任何人谋利，也严禁故意不报告Bug。</p>
 	</li>
 	<li>
-		<h1>5. Forbidden content</h1>
-		<p>Implying that you are going to locate and harm another player, is forbidden.
-<br />Also spam, mass sending messages, and advertisements of foreign games/products arent allowed.</p>
+		<h1>5. 禁止内容</h1>
+		<p>禁止暗示你将定位并伤害其他玩家。
+<br />同时禁止刷屏、群发消息，以及宣传其他游戏/产品。</p>
 	</li>
 	<li>
-		<h1>6. Wars</h1>
-		<p>After the Leaders of the alliances both agree to the war, it is officially on. And will continue until one of the alliances cancels it. To officially cancel the war they need to cancel the war pact from in-game, and announce it in the thread they started initially.
-While the war is on, the bashing rule between the alliances involved does not count. Meaning any members belonging to the alliances in said war can be attack an infinite amount of times with out punishment.
-If either alliance gives up and cancels the war, the bashing rule will take effect again, and any members breaking it after the war has ended with be punished with a 1 day ban, More if the degree of attack is extremely high.
+		<h1>6. 战争</h1>
+		<p>在双方联盟领袖都同意战争后，战争即正式生效，并持续到其中一个联盟取消战争为止。要正式取消战争，必须在游戏内取消战争协议，并在最初发起战争的帖子中宣布。
+战争进行期间，涉及的联盟之间不受过度攻击规则限制。也就是说，参战联盟的成员可以被无限次攻击而不受惩罚。
+如果任一联盟放弃并取消战争，过度攻击规则将重新生效；战争结束后违反该规则的成员将被封禁1天，若攻击程度极高则会受到更严厉的处罚。
 <br />
-If the opposing alliance has a fleet in flight. And the war is canceled before they arrive. They will NOT be punished for that attack. But any fleet sent after the war cancellation will count toward the bashing rule.
-<br /><br />For New Wars one of the leaders need to create a new thread in the war/diplomacy section.
-There they can set any specific rules or terms, they want for the war. Any rules set in place, and are agreed to by the opposing alliance must be fallowed, and must not contradict any rules set here.</p>
+如果敌对联盟有舰队正在飞行途中，而战争在舰队抵达前被取消，则该次攻击不会受到处罚。但在战争取消后派出的任何舰队都将计入过度攻击规则。
+<br /><br />发起新战争时，需要由其中一方领袖在战争/外交版块创建一个新帖子。
+他们可以在其中设定任何希望用于这场战争的具体规则或条款。任何已设定且获得对方联盟同意的规则都必须遵守，并且不得与本规则中的任何规定相冲突。</p>
 	</li>
 </ul>
