@@ -33,6 +33,16 @@ class ShowResetPage extends AbstractAdminPage
 	
         if ($_POST)
         {		
+            $dbcol	= array(
+                'build'					=> array(),
+                'tech'					=> array(),
+                'fleet'					=> array(),
+                'defense'				=> array(),
+                'officier'				=> array(),
+                'resource_planet_start'	=> array(),
+                'resource_user_start'	=> array(),
+            );
+
             foreach($reslist['build'] as $ID)
             {
                 $dbcol['build'][$ID]	= "`".$resource[$ID]."` = '0'";

@@ -28,11 +28,13 @@ class ShowBattleSimulatorPage extends AbstractGamePage
 	{
 		global $reslist, $pricelist, $LNG, $resource;
 		
-		if(!isset($_REQUEST['battleinput'])) {
+		if(!isset($_REQUEST['battleinput']) || !is_array($_REQUEST['battleinput'])) {
 			$this->sendJSON(0);
 		}
 		
 		$BattleArray	= $_REQUEST['battleinput'];
+		$attackers		= array();
+		$defenders		= array();
 		$elements	= array(0, 0);
 		foreach($BattleArray as $BattleSlotID => $BattleSlot)
 		{
@@ -124,6 +126,10 @@ class ShowBattleSimulatorPage extends AbstractGamePage
 				$defender['unit'] 	= $BattleSlot[1];
 				$defenders[]	= $defender;
 			}
+		}
+
+		if(empty($attackers) || empty($defenders)) {
+			$this->sendJSON(0);
 		}
 		
 		$LNG->includeData(array('FLEET'));
@@ -223,6 +229,8 @@ class ShowBattleSimulatorPage extends AbstractGamePage
 	function show()
 	{
 		global $USER, $PLANET, $reslist, $resource;
+
+		$BattleArray	= array();
 
 		$Slots			= HTTP::_GP('slots', 1);
 

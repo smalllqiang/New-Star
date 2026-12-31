@@ -43,6 +43,7 @@ class ShowBanPage extends AbstractAdminPage
 	
         $ORDER = $_GET['order'] == 'id' ? "id" : "username";
 
+        $WHEREBANA	= '';
         if ($_GET['view'] == 'bana')
             $WHEREBANA	= "AND `bana` = '1'";
 

@@ -19,6 +19,18 @@ function calculateAttack(&$attackers, &$defenders, $FleetTF, $DefTF)
 {
 	global $pricelist, $CombatCaps, $resource;
 
+	if (empty($attackers) || empty($defenders)) {
+		return array(
+			'won'		=> 'w',
+			'debris'	=> array(
+				'attacker'	=> array(901 => 0, 902 => 0),
+				'defender'	=> array(901 => 0, 902 => 0),
+			),
+			'rw'		=> array(),
+			'unitLost'	=> array('attacker' => 0, 'defender' => 0),
+		);
+	}
+
 	$TRES 	= array('attacker' => 0, 'defender' => 0);
 	$ARES 	= $DRES = array('metal' => 0, 'crystal' => 0);
 	$ROUND	= array();
@@ -564,7 +576,8 @@ function calculateAttack(&$attackers, &$defenders, $FleetTF, $DefTF)
 	}
 
 	$DRESDefs = array('metal' => 0, 'crystal' => 0);
-    $RD	= ($defender['player']['factor']['DefRecovery'] * 100);
+	$lastDefender = end($defenders);
+    $RD	= ($lastDefender['player']['factor']['DefRecovery'] * 100);
 
 	foreach ($defenders as $fleetID => $defender) {
 		foreach ($defender['unit'] as $element => $amount) {
@@ -595,8 +608,9 @@ function calculateAttack(&$attackers, &$defenders, $FleetTF, $DefTF)
 	$TRES['defender']	= max($TRES['defender'], 0);
 	
 	$totalLost = array('attacker' => $TRES['attacker'], 'defender' => $TRES['defender']);
-	$debAttMet = ($ARES['metal'] * ($FleetTF / (100 - ($attacker['player']['factor']['Debris'] * 100))));
-	$debAttCry = ($ARES['crystal'] * ($FleetTF / (100 - ($attacker['player']['factor']['Debris'] * 100))));
+	$lastAttacker = end($attackers);
+	$debAttMet = ($ARES['metal'] * ($FleetTF / (100 - ($lastAttacker['player']['factor']['Debris'] * 100))));
+	$debAttCry = ($ARES['crystal'] * ($FleetTF / (100 - ($lastAttacker['player']['factor']['Debris'] * 100))));
 	$debDefMet = ($DRES['metal'] * ($FleetTF / 100)) + ($DRESDefs['metal'] * ($DefTF / 100));
 	$debDefCry = ($DRES['crystal'] * ($FleetTF / 100)) + ($DRESDefs['crystal'] * ($DefTF / 100));
 

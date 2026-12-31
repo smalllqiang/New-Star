@@ -71,6 +71,7 @@ class ShowBuyFleetPage extends AbstractGamePage
         
         //Перебор
 		$allowedElements = array();
+		$Cost = array();
 		foreach($reslist['fleet'] as $Element)
 		{
 			if(!BuildFunctions::isTechnologieAccessible($USER, $PLANET, $Element, array()) || !in_array($Element, $reslist['fleet']) || in_array($Element, $reslist['not_bought']))

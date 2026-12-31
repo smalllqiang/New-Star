@@ -260,6 +260,8 @@ class ShowShipyardPage extends AbstractGamePage
 			$elementIDs	= array_merge($reslist['defense'], $reslist['missile']);
 		}elseif($mode == 'fleet') {
 			$elementIDs	= $reslist['fleet'];
+		}else{
+			$elementIDs	= $reslist['fleet'];
 		}
 		
 		$Missiles	= array();

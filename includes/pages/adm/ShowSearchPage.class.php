@@ -151,6 +151,15 @@ class ShowSearchPage extends AbstractAdminPage
             break;
         }
 
+        $Table			= '';
+        $NameLang		= array();
+        $SpecifyItems	= '';
+        $SName			= '';
+        $WhereItem		= '';
+        $ArrayOSec		= array();
+        $OrderBYParse	= array();
+        $RESULT			= array('LIST' => '', 'PAGES' => '');
+
         if (!empty($SearchFile))
         {
             $ArrayUsers		= array("users", "vacation", "admin", "inactives", "online");
@@ -295,7 +304,8 @@ class ShowSearchPage extends AbstractAdminPage
                     $OrderBYParse[$ArrayOSec[$OrderNum]]	= $LNG['se_search_alliance_'.$OrderNum];
             }
 				
-            $RESULT	= $this->MyCrazyLittleSearch($SpecifyItems, $WhereItem, $SpecifyWhere, $SpecialSpecify, $Order, $OrderBY, $limit, $Table, $Page, $NameLang, $ArrayOSec, $Minimize, $SName, $SearchFile);
+            if (!empty($Table))
+                $RESULT	= $this->MyCrazyLittleSearch($SpecifyItems, $WhereItem, $SpecifyWhere, $SpecialSpecify, $Order, $OrderBY, $limit, $Table, $Page, $NameLang, $ArrayOSec, $Minimize, $SName, $SearchFile);
         }
 	
         $this->assign(array(	

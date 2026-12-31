@@ -75,6 +75,7 @@ abstract class AbstractAdminPage
 		global $LNG;
         
         $universeSelect	= array();
+        $config			= Config::get();
 		
 		foreach(Universe::availableUniverses() as $uniId)
 		{
@@ -151,9 +152,10 @@ abstract class AbstractAdminPage
 
 	protected function display($file) {
         
-		global $THEME, $LNG, $reslist, $USER;
+        global $THEME, $LNG, $reslist, $USER;
         
         $universeSelect	= array();
+        $config			= Config::get();
 		
 		foreach(Universe::availableUniverses() as $uniId)
 		{

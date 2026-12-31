@@ -1856,7 +1856,7 @@ class ShowAlliancePage extends AbstractGamePage
     {
         global $LNG;
         if (!$this->rights['MANAGEUSERS']) {
-            $this->sendJSON();
+            $this->sendJSON(array());
         }
 
 		$userRanks	= HTTP::_GP('rank', array());

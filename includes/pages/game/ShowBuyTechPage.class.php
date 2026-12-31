@@ -71,6 +71,7 @@ class ShowBuyTechPage extends AbstractGamePage
         
         //Перебор
 		$allowedElements = array();
+		$Cost = array();
 		foreach($reslist['tech'] as $Element)
 		{
 			if(!BuildFunctions::isTechnologieAccessible($USER, $PLANET, $Element, array()) || !in_array($Element, $reslist['tech']) || in_array($Element, $reslist['not_bought']))

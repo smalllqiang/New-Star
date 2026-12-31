@@ -67,6 +67,7 @@ class Theme
 	}
 	
 	function setStyleSettings() {
+		$THEMESETTINGS	= array();
 		if(file_exists(ROOT_PATH.'styles/theme/'.$this->skin.'/settings.cfg')) {
 			require(ROOT_PATH.'styles/theme/'.$this->skin.'/settings.cfg');
 		}

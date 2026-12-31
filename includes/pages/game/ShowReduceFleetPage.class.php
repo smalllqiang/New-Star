@@ -107,7 +107,7 @@ class ShowReduceFleetPage extends AbstractGamePage
 	
 	public function show()
 	{
-		global $USER, $PLANET, $resource, $pricelist, $reslist;
+		global $USER, $PLANET, $LNG, $resource, $pricelist, $reslist;
 		
 		$fleetSpeed  		= HTTP::_GP('speed', 10);
 		
@@ -126,6 +126,8 @@ class ShowReduceFleetPage extends AbstractGamePage
 			$Order	= "galaxy, system, planet, planet_type ";
 		} elseif ($USER['planet_sort'] == 2) {
 			$Order	= "name ";	
+		} else {
+			$Order	= "id ";
 		}
 		
 		$Order .= ($USER['planet_sort_order'] == 1) ? "DESC" : "ASC" ;

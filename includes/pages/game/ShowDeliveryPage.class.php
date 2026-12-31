@@ -164,6 +164,8 @@ class ShowDeliveryPage extends AbstractGamePage
 			$Order	= "galaxy, system, planet, planet_type ";
 		} elseif ($USER['planet_sort'] == 2) {
 			$Order	= "name ";	
+		} else {
+			$Order	= "id ";
 		}
 		
 		$Order .= ($USER['planet_sort_order'] == 1) ? "DESC" : "ASC" ;

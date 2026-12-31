@@ -96,6 +96,7 @@ class ShowBuyBuildPage extends AbstractGamePage
         //Перебор
         $Elements = $reslist['allow'][$PLANET['planet_type']];
 		$allowedElements = array();
+		$Cost = array();
 		foreach($Elements as $Element)
 		{
 			if(!BuildFunctions::isTechnologieAccessible($USER, $PLANET, $Element, array()) || !in_array($Element, $Elements) || in_array($Element, $reslist['not_bought']))

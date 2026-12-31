@@ -54,6 +54,8 @@ class ShowAccountEditorPage extends AbstractAdminPage
 
                 if ($_POST)
                 {
+                    $after = array();
+                    $after_dm = array();
                     if (!empty($id))
                         $before = $GLOBALS['DATABASE']->getFirstRow("SELECT `metal`,`crystal`,`deuterium`,`universe`  FROM ".PLANETS." WHERE `id` = '". $id ."';");
                     if (!empty($id_dark))
@@ -134,6 +136,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
             case 'ships':
                 if($_POST)
                 {
+                    $QryUpdate = array();
                     $before1 = $GLOBALS['DATABASE']->getFirstRow("SELECT * FROM ".PLANETS." WHERE `id` = '". HTTP::_GP('id', 0) ."';");
                     $before = array();
                     $after = array();
@@ -185,6 +188,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     exit;
                 }
 
+                $INPUT = array();
                 $parse['ships']	= "";
                 foreach($reslist['fleet'] as $ID)
                 {
@@ -203,6 +207,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
             case 'defenses':
                 if($_POST)
                 {
+                    $QryUpdate = array();
                     $before1 = $GLOBALS['DATABASE']->getFirstRow("SELECT * FROM ".PLANETS." WHERE `id` = '". HTTP::_GP('id', 0) ."';");
                     $before = array();
                     $after = array();
@@ -252,6 +257,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     exit;
                 }
 			
+                $INPUT = array();
                 foreach($reslist['defense'] as $ID)
                 {
                     $INPUT[$ID]	= array(
@@ -269,6 +275,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
             case 'buildings':
                 if($_POST)
                 {
+                    $QryUpdate = array();
                     $PlanetData = $GLOBALS['DATABASE']->getFirstRow("SELECT * FROM ".PLANETS." WHERE `id` = '". HTTP::_GP('id', 0) ."';");
                     if(!isset($PlanetData))
                     {
@@ -334,6 +341,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     exit;
                 }
 			
+                $INPUT = array();
                 foreach($reslist['build'] as $ID)
                 {
                     $INPUT[$ID]	= array(
@@ -351,6 +359,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
             case 'researchs':
                 if($_POST)
                 {
+                    $QryUpdate = array();
                     $before1 = $GLOBALS['DATABASE']->getFirstRow("SELECT * FROM ".USERS." WHERE `id` = '". HTTP::_GP('id', 0) ."';");
                     $before = array();
                     $after = array();
@@ -400,6 +409,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     exit;
                 }
 			
+                $INPUT = array();
                 foreach($reslist['tech'] as $ID)
                 {
                     $INPUT[$ID]	= array(
@@ -487,6 +497,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
             case 'officiers':
                 if($_POST)
                 {
+                    $QryUpdate = array();
                     $before1 = $GLOBALS['DATABASE']->getFirstRow("SELECT * FROM ".USERS." WHERE `id` = '". HTTP::_GP('id', 0) ."';");
                     $before = array();
                     $after = array();
@@ -536,6 +547,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     exit;
                 }
                 
+                $INPUT = array();
                 foreach($reslist['officier'] as $ID)
                 {
                     $INPUT[$ID]	= array(
@@ -572,6 +584,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
 						
                     if ($buildings == 'on')
                     {
+                        $BUILD = array();
                         foreach($reslist['build'] as $ID) {
                             $BUILD[]	= "`".$resource[$ID]."` = '0'";
                         }
@@ -581,6 +594,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
 					
                     if ($ships == 'on')
                     {
+                        $SHIPS = array();
                         foreach($reslist['fleet'] as $ID) {
                             $SHIPS[]	= "`".$resource[$ID]."` = '0'";
                         }
@@ -590,6 +604,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
 						
                     if ($defenses == 'on')
                     {
+                        $DEFS = array();
                         foreach($reslist['defense'] as $ID) {
                             $DEFS[]	= "`".$resource[$ID]."` = '0'";
                         }

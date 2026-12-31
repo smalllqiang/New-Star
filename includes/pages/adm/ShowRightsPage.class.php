@@ -79,6 +79,7 @@ class ShowRightsPage extends AbstractAdminPage
                     $this->display('page.moderrationRightsPost.default.tpl');                    
                 }
 							
+                $WHEREUSERS	= '';
                 if ($_GET['get'] == 'adm')
                     $WHEREUSERS	=	"AND `authlevel` = '".AUTH_ADM."'";
                 elseif ($_GET['get'] == 'ope')
@@ -122,6 +123,7 @@ class ShowRightsPage extends AbstractAdminPage
                     $this->printMessage($LNG['rh_authlevel_succes'], true, array('?page=rights&key=rights&sid='.session_id(), 3));
                 }
 							
+                $WHEREUSERS	= '';
                 if ($_GET['get'] == 'adm')
                     $WHEREUSERS	=	"AND `authlevel` = '".AUTH_ADM."'";
                 elseif ($_GET['get'] == 'ope')

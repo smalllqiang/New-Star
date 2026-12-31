@@ -110,7 +110,7 @@ class ShowFleetStep2Page extends AbstractGamePage
 		$_SESSION['fleet'][$token]['fleetSpeed']	= $fleetSpeed;
         $_SESSION['fleet'][$token]['ownPlanet']		= $PLANET['id'];
 		
-		if(!empty($fleet_group))
+		if(!empty($fleetGroup))
 			$targetMission	= 2;
 
 		$fleetData	= array(
