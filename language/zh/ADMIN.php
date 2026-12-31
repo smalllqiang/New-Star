@@ -872,7 +872,7 @@ $LNG ['cc_cache_clear']                              = '缓存已清除！';
 $LNG['sb_top_memory']					             = '峰值内存占用: %p KB / 最多 %m KB <br>';
 $LNG['sb_final_memory']					             = '最终消耗的内存: %e KB / 最多 %m KB<br>';
 $LNG['sb_start_memory']					             = '最初消耗的内存: %i KB / 最多 %m KB<br>';
-$LNG['sb_stats_update']					             = '统计数据更新: %t 秒<br>';
+$LNG['sb_stats_update']					             = '统计数据更新: %s 秒<br>';
 $LNG['sb_stats_updated']				             = '更新统计 <br>恢复:<br>';
 $LNG['sb_sql_counts']			                     = 'SQL 查询: %d';
 //{IDs_0064} 注销
