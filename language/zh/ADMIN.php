@@ -108,7 +108,7 @@ $LNG['status_parameter']                             = '参数';
 $LNG['status_value']                                 = '值';
 $LNG['status_option']                                = '选择...';
 //{IDs_0006} Class
-$LNG['class_name']                                   = '名字(文件adminphp测试3)';
+$LNG['class_name']                                   = '名字';
 $LNG['class_lvl']                                    = '等级';
 //{IDs_0007} 登录
 $LNG['ln_username']                                  = '登录';
@@ -256,7 +256,7 @@ $LNG['cu_halt_speed']                                = '探险速度倍率';
 $LNG['cu_energySpeed']                               = '能源生产倍率';
 $LNG['cu_forum_url']                                 = '论坛地址';
 $LNG['cu_game_disable']                              = '启用游戏';
-$LNG['cu_close_reason']                              = '会话过期提示';
+$LNG['cu_close_reason']                              = '宇宙关闭原因';
 //{IDs_0020} 任务队列
 $LNG['cu_class_queqe']                               = '任务队列';
 $LNG['cu_max_elements_build']                        = '初始建筑队列数量';
