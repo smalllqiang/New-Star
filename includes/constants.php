@@ -55,7 +55,7 @@ if(!defined('CACHE_PATH')) {
 define('COMBAT_ENGINE'				, 'xnova');
 
 // For Fatal Errors!
-define('DEFAULT_LANG'				, 'en');
+define('DEFAULT_LANG'				, 'zh');
 
 // SUPPORT WILDCAST DOMAINS
 define('UNIS_WILDCAST'				, false);

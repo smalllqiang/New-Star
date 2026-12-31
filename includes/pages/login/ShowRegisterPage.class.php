@@ -117,7 +117,11 @@ class ShowRegisterPage extends AbstractLoginPage
 		$mailAddress 	= HTTP::_GP('email', '');
 		$mailAddress2	= HTTP::_GP('emailReplay', '');
 		$rulesChecked	= HTTP::_GP('rules', 0);
-		$language 		= HTTP::_GP('lang', '');
+		$language 		= HTTP::_GP('lang', $LNG->getLanguage());
+		if(!array_key_exists($language, $LNG->getAllowedLangs(false)))
+		{
+			$language	= $LNG->getLanguage();
+		}
 		
 		$referralID 	= HTTP::_GP('referralID', 0);
 

@@ -55,7 +55,7 @@ var updateUrls = function(that, universe) {
 
 var Login = {
 	setLanguage : function (LNG, Query) {
-		$.cookie('lang', LNG);
+		$.cookie('lang_pref', LNG);
 		if(typeof Query === "undefined")
 			document.location.href = document.location.href
 		else

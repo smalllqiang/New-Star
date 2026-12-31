@@ -85,6 +85,11 @@ class PlayerUtil
 	static public function createPlayer($universe, $userName, $userPassword, $userMail, $userLanguage = NULL, $galaxy = NULL, $system = NULL, $position = NULL, $name = NULL, $authlevel = 0, $userIpAddress = NULL)
 	{
 		$config	= Config::get($universe);
+		$allowedLangs	= Language::getAllowedLangs();
+		if(empty($userLanguage) || !in_array($userLanguage, $allowedLangs))
+		{
+			$userLanguage	= in_array($config->lang, $allowedLangs) ? $config->lang : DEFAULT_LANG;
+		}
 		
 		if (isset($universe, $galaxy, $system, $position))
 		{

@@ -32,7 +32,7 @@
                 </div>
                 <div class="form-group">
                     <label for="lang">{$LNG.cr_new_lang}</label>
-                    {html_options name=lang class="form-control" id="lang" options=$Selector.lang}
+                    {html_options name=lang class="form-control" id="lang" options=$Selector.lang selected=$defaultLang}
                 </div>
                 <div class="form-group">
                     <label for="coord">{$LNG.cr_new_coord}</label>

@@ -114,8 +114,11 @@ class ShowCreatePage extends AbstractAdminPage
                     $AUTH[AUTH_ADM]	= $LNG['user_level_'.AUTH_ADM];
 				
 			
+                $config	= Config::get();
+                $defaultLang	= array_key_exists($config->lang, $LNG->getAllowedLangs(false)) ? $config->lang : DEFAULT_LANG;
                 $this->assign(array(
-                    'Selector'				=> array('auth' => $AUTH, 'lang' => $LNG->getAllowedLangs(false)),  
+                    'Selector'				=> array('auth' => $AUTH, 'lang' => $LNG->getAllowedLangs(false)),
+                    'defaultLang'			=> $defaultLang,
                 ));
                 
                 $this->display('page.createPageUser.default.tpl');
