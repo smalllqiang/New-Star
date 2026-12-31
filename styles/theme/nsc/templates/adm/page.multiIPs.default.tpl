@@ -27,7 +27,7 @@
                             <td>{$User.email}</td>
                             <td>{$User.register_time}</td>
                             <td>{$User.onlinetime}</td>
-                            <td>{if ($User.isKnown != 0)}<a href="admin.php?page=multiip&amp;action=unknown&amp;id={$ID}"><img src="styles/resource/images/true.png"></a>{else}<a href="admin.php?page=multiip&amp;action=known&amp;id={$ID}"><img src="styles/resource/images/false.png"></a>{/if}</td>
+                            <td>{if ($User.isKnown != 0)}<a href="admin.php?page=MultiIP&amp;action=unknown&amp;id={$ID}"><img src="styles/resource/images/true.png"></a>{else}<a href="admin.php?page=MultiIP&amp;action=known&amp;id={$ID}"><img src="styles/resource/images/false.png"></a>{/if}</td>
                             </tr>{if !$User@last}<tr>{/if}
                             {/foreach}
                     </tbody>

@@ -47,6 +47,21 @@ $pageClass	= 'Show'.ucwords($page).'Page';
 
 $path		= 'includes/pages/adm/'.$pageClass.'.class.php';
 
+// 页面文件名区分大小写（Linux 下 URL 中 page 参数大小写不一致会 404），精确匹配失败时按不区分大小写回退
+if(!file_exists($path)) {
+	$candidates	= glob('includes/pages/adm/Show*Page.class.php');
+	if(is_array($candidates)) {
+		foreach($candidates as $candidate) {
+			$classFile	= basename($candidate);
+			if(strcasecmp($classFile, $pageClass.'.class.php') === 0) {
+				$pageClass	= substr($classFile, 0, -strlen('.class.php'));
+				$path		= $candidate;
+				break;
+			}
+		}
+	}
+}
+
 if(!file_exists($path)) {
 	ShowErrorPage::printError($LNG['page_doesnt_exist']);
 }

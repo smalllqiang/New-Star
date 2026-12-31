@@ -122,9 +122,9 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     }
 
                     if ($_POST['add']) {
-                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=accounteditor&edit=resources', 3));
+                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=AccountEditor&edit=resources', 3));
                     } elseif ($_POST['delete']) {
-                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=accounteditor&edit=resources', 3));
+                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=AccountEditor&edit=resources', 3));
                     }
                     exit;
                 }
@@ -178,9 +178,9 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     $LOG->save();
 
                     if ($_POST['add']) {
-                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=accounteditor&edit=ships', 3));
+                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=AccountEditor&edit=ships', 3));
                     } elseif ($_POST['delete']) {
-                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=accounteditor&edit=ships', 3));
+                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=AccountEditor&edit=ships', 3));
                     }
                     exit;
                 }
@@ -245,9 +245,9 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     $LOG->save();
 
                     if ($_POST['add']) {
-                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=accounteditor&edit=defenses', 3));
+                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=AccountEditor&edit=defenses', 3));
                     } elseif ($_POST['delete']) {
-                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=accounteditor&edit=defenses', 3));
+                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=AccountEditor&edit=defenses', 3));
                     }
                     exit;
                 }
@@ -272,7 +272,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     $PlanetData = $GLOBALS['DATABASE']->getFirstRow("SELECT * FROM ".PLANETS." WHERE `id` = '". HTTP::_GP('id', 0) ."';");
                     if(!isset($PlanetData))
                     {
-                        $this->printMessage($LNG['ac_add_not_exist'], true, array('?page=accounteditor&edit=buildings', 3));
+                        $this->printMessage($LNG['ac_add_not_exist'], true, array('?page=AccountEditor&edit=buildings', 3));
                     }
                     $before = array();
                     $after = array();
@@ -327,9 +327,9 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     $LOG->save();
 
                     if ($_POST['add']) {
-                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=accounteditor&edit=buildings', 3));
+                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=AccountEditor&edit=buildings', 3));
                     } elseif ($_POST['delete']) {
-                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=accounteditor&edit=buildings', 3));
+                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=AccountEditor&edit=buildings', 3));
                     }
                     exit;
                 }
@@ -393,9 +393,9 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     $LOG->save();
 				
                     if ($_POST['add']) {
-                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=accounteditor&edit=researchs', 3));
+                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=AccountEditor&edit=researchs', 3));
                     } elseif ($_POST['delete']) {
-                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=accounteditor&edit=researchs', 3));
+                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=AccountEditor&edit=researchs', 3));
                     }
                     exit;
                 }
@@ -426,7 +426,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
 				
                     $before = $GLOBALS['DATABASE']->getFirstRow("SELECT `username`,`email`,`email_2`,`password`,`urlaubs_modus`,`urlaubs_until`,`universe` FROM ".USERS." WHERE `id` = '". HTTP::_GP('id', 0) ."';");
                     if(!$before){
-                        $this->printMessage($LNG['ac_add_not_exist'], true, array('?page=accounteditor&edit=personal', 3));
+                        $this->printMessage($LNG['ac_add_not_exist'], true, array('?page=AccountEditor&edit=personal', 3));
                     }
                     $after = array();
 				
@@ -474,7 +474,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     $LOG->new = $after;
                     $LOG->save();
 				
-                    $this->printMessage($LNG['ac_personal_succes'], true, array('?page=accounteditor&edit=personal', 3));
+                    $this->printMessage($LNG['ac_personal_succes'], true, array('?page=AccountEditor&edit=personal', 3));
                 }
 			
                 $this->assign(array(
@@ -529,9 +529,9 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     $LOG->save();
 				
                     if ($_POST['add']) {
-                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=accounteditor&edit=officiers', 3));
+                        $this->printMessage($LNG['ac_add_sucess'], true, array('?page=AccountEditor&edit=officiers', 3));
                     } elseif ($_POST['delete']) {
-                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=accounteditor&edit=officiers', 3));
+                        $this->printMessage($LNG['ac_delete_sucess'], true, array('?page=AccountEditor&edit=officiers', 3));
                     }
                     exit;
                 }
@@ -616,7 +616,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                         {
                             if (PlayerUtil::checkPosition(Universe::current(), $galaxy, $system, $planet,$P['planet_type']))
                             {
-                                $this->printMessage($LNG['ac_pla_error_planets3'], true, array('?page=accounteditor&edit=planets', 3));
+                                $this->printMessage($LNG['ac_pla_error_planets3'], true, array('?page=AccountEditor&edit=planets', 3));
                             }
 
                             $GLOBALS['DATABASE']->query ("UPDATE ".PLANETS." SET `galaxy` = '".$galaxy."', `system` = '".$system."', `planet` = '".$planet."' WHERE `id` = '".$id."' AND `universe` = '".Universe::current()."';");
@@ -624,14 +624,14 @@ class ShowAccountEditorPage extends AbstractAdminPage
                         } else {
                             if(PlayerUtil::checkPosition(Universe::current(), $galaxy, $system, $planet, $P['planet_type']))
                             {
-                                $this->printMessage($LNG['ac_pla_error_planets5'], true, array('?page=accounteditor&edit=planets', 3));
+                                $this->printMessage($LNG['ac_pla_error_planets5'], true, array('?page=AccountEditor&edit=planets', 3));
                             }
 						
                             $Target	= $GLOBALS['DATABASE']->getFirstRow("SELECT id_luna FROM ".PLANETS." WHERE `galaxy` = '".$galaxy."' AND `system` = '".$system."' AND `planet` = '".$planet."' AND `planet_type` = '1';");
 								
                             if ($Target['id_luna'] != '0')
                             {
-                                $this->printMessage($LNG['ac_pla_error_planets4'], true, array('?page=accounteditor&edit=planets', 3));
+                                $this->printMessage($LNG['ac_pla_error_planets4'], true, array('?page=AccountEditor&edit=planets', 3));
                             }
 							
                             $GLOBALS['DATABASE']->multi_query("UPDATE ".PLANETS." SET `id_luna` = '0' WHERE `galaxy` = '".$P['galaxy']."' AND `system` = '".$P['system']."' AND `planet` = '".$P['planet']."' AND `planet_type` = '1';UPDATE ".PLANETS." SET `id_luna` = '".$id."'  WHERE `galaxy` = '".$galaxy."' AND `system` = '".$system."' AND `planet` = '".$planet."' AND planet_type = '1';UPDATE ".PLANETS." SET `galaxy` = '".$galaxy."', `system` = '".$system."', `planet` = '".$planet."' WHERE `id` = '".$id."' AND `universe` = '".Universe::current()."';");
@@ -640,7 +640,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                             $GLOBALS['DATABASE']->query("UPDATE ".PLANETS." SET `galaxy` = '".$galaxy."', `system` = '".$system."', `planet` = '".$planet."', `id_owner` = '".$QMOON2['id_owner']."' WHERE `id` = '".$id."' AND `universe` = '".Universe::current()."' AND `planet_type` = '3';");
                         }
                     }
-                    $this->printMessage($LNG['ac_pla_succes'], true, array('?page=accounteditor&edit=planets', 3));
+                    $this->printMessage($LNG['ac_pla_succes'], true, array('?page=AccountEditor&edit=planets', 3));
                 }
 			
                 $this->display('page.accountEditorPlanets.default.tpl');
@@ -689,7 +689,7 @@ class ShowAccountEditorPage extends AbstractAdminPage
                         $GLOBALS['DATABASE']->multi_query("UPDATE ".ALLIANCE." SET `ally_members` = ally_members - 1 WHERE `id` = '".$id."' AND `ally_universe` = '".Universe::current()."';UPDATE ".USERS." SET `ally_id` = '0', `ally_rank_id` = '0', `ally_register_time` = '0' WHERE `id` = '".$delete_u."' AND `ally_id` = '".$id."';");
                     }
 
-                    $this->printMessage($LNG['ac_ally_succes'], true, array('?page=accounteditor&edit=alliances', 3));
+                    $this->printMessage($LNG['ac_ally_succes'], true, array('?page=AccountEditor&edit=alliances', 3));
                 }
 		
                 $this->display('page.accountEditorAlliance.default.tpl');

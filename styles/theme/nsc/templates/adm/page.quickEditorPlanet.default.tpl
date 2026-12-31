@@ -3,7 +3,7 @@
 {block name="content"}
 <script type="text/javascript">
 function check(){
-	$.post('?page=qeditor&edit=planet&id={$id}&action=send', $('#userform').serialize(), function(data){
+	$.post('?page=QuickEditor&edit=planet&id={$id}&action=send', $('#userform').serialize(), function(data){
 		Dialog.alert(data, function() {
 			opener.location.reload();
 			window.close();
