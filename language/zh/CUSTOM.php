@@ -208,7 +208,7 @@ $LNG['sys_expe_found_ars_2']                         = '尽管这违反了宪章
 $LNG['sys_expe_found_ars_3']                         = '新团队使用了一种新开发的搜索模块，并且很快就发现了一颗小行星。经过研究之后，探险队发现了一项升级。';
 $LNG['sys_expe_found_ars_4']                         = '探险队发现了一个高级机器人。经过检查，探险队发现了一项新的升级可整合进我们的科技。';
 $LNG['sys_expe_found_ars_5']                         = '探险队本应空手而归，但在返航途中他们发现了一颗巨大的被未知武器摧毁的小行星。经过长期的研究探险队终于还原出了一项升级。';
-$LNG['sys_expe_found_ars_6']                         = '探险从最开始就接近失败，在旅途中大多数队员都得了一种未知的疾病但幸运的是我们在路上遇到了一艘陌生的船。我们就交易达成了一致，使用了许多多余的重氢交换了团队的治疗药丸与一项额外的升级。';
+$LNG['sys_expe_found_ars_6']                         = '探险从最开始就接近失败，在旅途中大多数队员都得了一种未知的疾病但幸运的是我们在路上遇到了一艘陌生的船。我们就交易达成了一致，使用了许多多余的氦三交换了团队的治疗药丸与一项额外的升级。';
 $LNG['sys_expe_found_ars_7']                         = '探险队认为这次探险相当成功。我们拍摄了许多有趣的星空照片，我们认为足以赢得比赛。并且在旅途开始时发现了一项升级。';
 $LNG['sys_expe_found_container_1']                   = '这次探险并不算很成功。我们多次在小行星上着陆失败，还试图从小行星上获取资源。但不幸的是每次行动都遇上了设备故障或数据不正确。但幸运的是，我们在回家的路上发现了一片战场。它应该是不久前出现的因为我们的星团上并没有它。在一番搜索之后我们找到了宝箱。';
 $LNG['sys_expe_found_container_2']                   = '明智的指挥官为船配备了最新的装备，这让我们很快就找到了一颗几乎被完全摧毁的小行星。通过研究，我们发现了一部分记录近期历史的数据。通过这些数据我们发现了漂流的宝箱。';
@@ -264,10 +264,10 @@ $LNG['pla_send']                                     = '确认';
 // 重分配资源
 $LNG['rd_select_palet_res']                          = '选择目标行星';
 $LNG['rd_not_nid_fleet']                             = '没有合适的舰队！';
-$LNG['rd_not_deiterium']                             = '重氢储量不足';
+$LNG['rd_not_deiterium']                             = '氦三储量不足';
 $LNG['rd_not_conpustion']                            = '货舱不足！';
 $LNG['rd_select_palet_fleet']                        = '选择要派遣舰队的行星';
-$LNG['rd_compustion']                                = '重氢的消耗';
+$LNG['rd_compustion']                                = '氦三的消耗';
 $LNG['rd_sell']                                      = '花费';
 $LNG['rd_planet_no']                                 = '你没有符合条件的行星！';
 $LNG['rd_fleet_go']                                  = '舰队已发送！';
@@ -336,7 +336,7 @@ $LNG['batl_log_mesage']				                 = '<div class="raportMessage">
 			<td>%s</td><td><span>%s:&nbsp;<span style="color:#a47d7a;">%s</span>&nbsp;</span><span>%s:&nbsp;<span style="color:#5ca6aa;">%s</span>&nbsp;</span><span>%s:&nbsp;<span style="color:#339966;">%s</span></span></td>
 		</tr>
 		<tr>
-			<td>%s</td><td><span>%s:&nbsp;<span style="color:#a47d7a;">%s</font>&nbsp;</span><span>%s:&nbsp;<span style="color:#5ca6aa;">%s</span></span></td>
+			<td>%s</td><td><span>%s:&nbsp;<span style="color:#a47d7a;">%s</span>&nbsp;</span><span>%s:&nbsp;<span style="color:#5ca6aa;">%s</span></span></td>
 		</tr>
 	</table>
 </div>' ;        
@@ -344,3 +344,12 @@ $LNG['host_mission_mesag']                           = '星云区';
 $LNG['fl_enemy_msg']['main']                         = '远征队在星云区偶然发现了一支%s的敌方部队。';
 $LNG['fl_enemy_msg']['tm']                           = '发现了一个含有%s暗物质的容器。';
 $LNG['fl_enemy_msg']['up']                           = '可以为%s创建%s的升级。';
+
+// 以下键在代码/模板中存在引用，但原语言包缺失
+$LNG['fl_send_error'] = array(
+    0 => '',
+    1 => '舰队数据不存在或已过期',
+    19 => '不足',
+    21 => '舰船数量不足',
+    99 => '该星球类型无法执行此操作',
+);

@@ -143,8 +143,8 @@ $LNG['lm_statupdate']                                = '更新统计';
 $LNG['lm_logout']                                    = '退出';
 //{IDs_0009} 首页
 $LNG['ov_header_hello']                              = '欢迎登录！';
-$LNG['ov_text_hello']                                = '欢迎选择新星！ 如果你对引擎由任何疑问,你可以在2Moons论坛、Discord和Github频道联系我们. 我们要求您熟悉宇宙的设置、管理面板和编程语言的基础知识​​（PHP、JS、SQL、CSS）。如果您仍然发现错误，请立即与我们联系。想加入开发团队吗？写信给Yaro2709(译注:Github英文作者，我只是个卑微的翻译，代码相关的问题别找我 --ron留)。开发者们希望你在新星里玩的愉快 :) ';
-$LNG['ov_text_donat']                                = '你希望赞助这个项目吗？可以注册Payeer并打赏给 %s.（译注：我也不知道这是谁，希望赞助的自行考量--ron留）';
+$LNG['ov_text_hello']                                = '欢迎选择新星！如果你对引擎有任何疑问，你可以在2Moons论坛、Discord和Github频道联系我们。我们要求您熟悉宇宙的设置、管理面板和编程语言的基础知识（PHP、JS、SQL、CSS）。如果您仍然发现错误，请立即与我们联系。想加入开发团队吗？写信给Yaro2709（Github英文作者）。开发者们希望你在新星里玩的愉快 :) ';
+$LNG['ov_text_donat']                                = '你希望赞助这个项目吗？可以注册Payeer并打赏给 %s。';
 $LNG['ov_header_statistics']                         = '数据统计';
 $LNG['ov_statistics_backups']                        = '数据库备份';
 $LNG['ov_statistics_user']                           = '所有用户';
@@ -186,7 +186,7 @@ $LNG['in_text_suhosin']                              = 'Suhosin可用/已启用:
 $LNG['in_text_game_version']                         = '游戏版本:';
 $LNG['in_text_bd_version']                           = '数据库版本:';
 $LNG['in_text_game_adresse']                         = '游戏地址:';
-$LNG['in_text_game_pfad']                            = '游戏的(Pfad)路径:';
+$LNG['in_text_game_pfad']                            = '游戏路径:';
 //{IDs_0010} 参数
 //{IDs_0011} 宇宙参数
 $LNG['cu_class_server']                              = '宇宙参数';
@@ -223,7 +223,7 @@ $LNG['cu_message_delete_days']                       = '删除消息天数:';
 //{IDs_0016} 访问统计
 $LNG['cu_class_analytics']                           = '访问统计';
 $LNG['cu_ga_active']                                 = '启用';
-$LNG['cu_ga_key']                                    = 'Key';
+$LNG['cu_ga_key']                                    = '密钥';
 //{IDs_0017} 聊天
 $LNG['cu_class_chat']                                = '聊天';
 $LNG['cu_chat_channelname']                          = '默认频道名';
@@ -279,12 +279,12 @@ $LNG['cu_planets_per_tech']                          = '每级探险技术增加
 $LNG['cu_class_start']                               = '初始母星参数';
 $LNG['cu_metal_start']                               = '合金';
 $LNG['cu_crystal_start']                             = '水晶';
-$LNG['cu_deuterium_start']                           = '重氢';
+$LNG['cu_deuterium_start']                           = '氦三';
 $LNG['cu_darkmatter_start']                          = '暗物质';
 $LNG['cu_initial_fields']                            = '初始面积';
 $LNG['cu_metal_basic_income']                        = '合金冶炼';
 $LNG['cu_crystal_basic_income']                      = '水晶催化';
-$LNG['cu_deuterium_basic_income']                    = '重氢精炼';
+$LNG['cu_deuterium_basic_income']                    = '氦三精炼';
 //{IDs_0024} 杂项
 $LNG ['cu_class_other']                              = '杂项';
 $LNG['cu_min_build_time']                            = '最小施工时间';
@@ -507,7 +507,7 @@ $LNG['re_investigations']                            = '重置研究';
 $LNG['re_reset_invest']                              = '重置研究队列';
 $LNG['re_resources']                                 = '资源';
 $LNG['re_resources_dark']                            = '清空暗物质';
-$LNG['re_resources_met_cry']                         = '清空合金、水晶与重氢';
+$LNG['re_resources_met_cry']                         = '清空合金、水晶与氦三';
 $LNG['re_general']                                   = '通用';
 $LNG['re_reset_notes']                               = '重置笔记';
 $LNG['re_reset_rw']                                  = '重置战榜';
@@ -594,7 +594,7 @@ $LNG['ac_pla_error_planets4']                        = '月球已存在！';
 $LNG['ac_pla_error_planets5']                        = '坐标已存在行星！';
 $LNG['ac_pla_succes']                                = '更改已保存';
 //{IDs_0042} 联盟编辑器
-$LNG['ac_ally_change_id']                            = 'Chapter';
+$LNG['ac_ally_change_id']                            = '盟主';
 $LNG['ac_ally_name']                                 = '联盟全称';
 $LNG['ac_ally_tag']                                  = '联盟简称';
 $LNG['ac_ally_text1']                                = '外部公告';
@@ -739,7 +739,6 @@ $LNG['se_input_s']                                   = '星系';
 $LNG['se_input_p']                                   = '行星';
 $LNG['se_input_inacti']                              = '不活跃';
 $LNG['se_input_submit']                              = '操作';
-$LNG['se_input_authlevel']                           = '坐标';
 $LNG['se_input_email']                               = '邮件地址';
 $LNG['se_input_time']                                = '被封禁日期';
 $LNG['se_input_longer']                              = '封禁至';
@@ -873,10 +872,24 @@ $LNG ['cc_cache_clear']                              = '缓存已清除！';
 $LNG['sb_top_memory']					             = '峰值内存占用: %p KB / 最多 %m KB <br>';
 $LNG['sb_final_memory']					             = '最终消耗的内存: %e KB / 最多 %m KB<br>';
 $LNG['sb_start_memory']					             = '最初消耗的内存: %i KB / 最多 %m KB<br>';
-$LNG['sb_stats_update']					             = '统计数据更新: %t segundos<br>';
+$LNG['sb_stats_update']					             = '统计数据更新: %t 秒<br>';
 $LNG['sb_stats_updated']				             = '更新统计 <br>恢复:<br>';
 $LNG['sb_sql_counts']			                     = 'SQL 查询: %d';
 //{IDs_0064} 注销
 $LNG['lo_title']                                     = '您已成功注销！';
 $LNG['lo_notify']                                    = '你将在 <span id="seconds">5</span> 秒内被重定向至首页';
 $LNG['lo_continue']                                  = "点此立马前往首页";
+
+// 以下键在代码/模板中存在引用，但原语言包缺失
+$LNG['ac_ally_succes'] = '联盟操作成功';
+$LNG['ac_minimize_maximize'] = '最小化/最大化';
+$LNG['lm_AccountEditor'] = '账户编辑器';
+$LNG['ml_deleted'] = '已删除';
+$LNG['one_is_no_0'] = '否';
+$LNG['one_is_no_1'] = '是';
+$LNG['one_is_yes_0'] = '否';
+$LNG['one_is_yes_1'] = '是';
+$LNG['qe_id'] = 'ID';
+$LNG['qe_resources'] = '资源';
+$LNG['ul_sure_you_want_dlte'] = '你确定要删除';
+$LNG['uvs_speeds_full'] = '速度系数（游戏/舰队/研究/能源）';
