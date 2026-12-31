@@ -33,10 +33,11 @@ class ShowAccountEditorPage extends AbstractAdminPage
             $_GET['edit'] = '';
         }
         
-        if(PHP_VERSION >= '8.0.0'){ 
+        if(PHP_VERSION >= '8.0.0' && $_SERVER['REQUEST_METHOD'] === 'POST'){ 
             if(!isset($_POST['add'])){
                 $_POST['add'] = '';
-            }elseif(!isset($_POST['delete'])){
+            }
+            if(!isset($_POST['delete'])){
                 $_POST['delete'] = '';
             }
         }
@@ -424,6 +425,9 @@ class ShowAccountEditorPage extends AbstractAdminPage
                     $vacation	= HTTP::_GP('vacation', '');				
 				
                     $before = $GLOBALS['DATABASE']->getFirstRow("SELECT `username`,`email`,`email_2`,`password`,`urlaubs_modus`,`urlaubs_until`,`universe` FROM ".USERS." WHERE `id` = '". HTTP::_GP('id', 0) ."';");
+                    if(!$before){
+                        $this->printMessage($LNG['ac_add_not_exist'], true, array('?page=accounteditor&edit=personal', 3));
+                    }
                     $after = array();
 				
                     $PersonalQuery    =    "UPDATE ".USERS." SET ";
