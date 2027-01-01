@@ -311,6 +311,8 @@ class ShowFleetTablePage extends AbstractGamePage
 			}else{
 				$returnTime	= $fleetsRow['fleet_end_time'];
 			}
+
+			$remainingTime	= $returnTime - TIMESTAMP;
 			
 			$FlyingFleetList[]	= array(
 				'id'			=> $fleetsRow['fleet_id'],
@@ -326,8 +328,8 @@ class ShowFleetTablePage extends AbstractGamePage
 				'endTime'		=> _date($LNG['php_tdformat'], $fleetsRow['fleet_end_time'], $USER['timezone']),
 				'amount'		=> pretty_number($fleetsRow['fleet_amount']),
 				'returntime'	=> $returnTime,
-				'resttime'		=> $returnTime - TIMESTAMP,
-				'backin'		=> pretty_time(floor(($fleetsRow['fleet_mission'] == 4 ? $fleetsRow['fleet_start_time'] : $fleetsRow['fleet_end_time']) - TIMESTAMP)),
+				'resttime'		=> max(0, $remainingTime),
+				'backin'		=> $remainingTime > 0 ? pretty_time(floor($remainingTime)) : '-',
 				'FleetList'		=> $FleetList[$fleetsRow['fleet_id']],
 			);
 		}

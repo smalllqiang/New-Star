@@ -58,34 +58,47 @@ class FlyingFleetHandler
 
 		foreach($fleetResult as $fleetRow)
 		{
-			if(!isset(self::$missionObjPattern[$fleetRow['fleet_mission']])) {
-				$sql = 'DELETE FROM %%FLEETS%% WHERE fleet_id = :fleetId;';
+			try {
+				if(!isset(self::$missionObjPattern[$fleetRow['fleet_mission']])) {
+					$sql = 'DELETE FROM %%FLEETS%% WHERE fleet_id = :fleetId;';
 
-				$db->delete($sql, array(
-					':fleetId'	=> $fleetRow['fleet_id']
-			  	));
+					$db->delete($sql, array(
+						':fleetId'	=> $fleetRow['fleet_id']
+				  	));
 
-				continue;
-			}
-			
-			$missionName	= self::$missionObjPattern[$fleetRow['fleet_mission']];
+					continue;
+				}
+				
+				$missionName	= self::$missionObjPattern[$fleetRow['fleet_mission']];
 
-			$path	= 'includes/classes/missions/'.$missionName.'.class.php';
-			require_once $path;
-			/** @var $missionObj Mission */
-			$missionObj	= new $missionName($fleetRow);
-			
-			switch($fleetRow['fleet_mess'])
-			{
-				case 0:
-					$missionObj->TargetEvent();
-				break;
-				case 1:
-					$missionObj->ReturnEvent();
-				break;
-				case 2:
-					$missionObj->EndStayEvent();
-				break;
+				$path	= 'includes/classes/missions/'.$missionName.'.class.php';
+				require_once $path;
+				/** @var $missionObj Mission */
+				$missionObj	= new $missionName($fleetRow);
+				
+				switch($fleetRow['fleet_mess'])
+				{
+					case 0:
+						$missionObj->TargetEvent();
+					break;
+					case 1:
+						$missionObj->ReturnEvent();
+					break;
+					case 2:
+						$missionObj->EndStayEvent();
+					break;
+				}
+			} catch (Exception $e) {
+				// 单个舰队事件失败不应阻塞同批次的其他舰队，也不应让事件永久停留在锁定状态
+				error_log(sprintf(
+					'[FleetHandler] fleet_id=%d mission=%d state=%d failed: %s in %s:%d',
+					$fleetRow['fleet_id'],
+					$fleetRow['fleet_mission'],
+					$fleetRow['fleet_mess'],
+					$e->getMessage(),
+					$e->getFile(),
+					$e->getLine()
+				));
 			}
 		}
 	}
