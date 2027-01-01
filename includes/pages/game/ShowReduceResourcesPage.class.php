@@ -30,7 +30,7 @@ class ShowReduceResourcesPage extends AbstractGamePage
 	{
 		global $USER, $PLANET, $resource, $pricelist, $reslist, $LNG;
 		
-		$Plnets_target		= HTTP::_GP('palanets', array());
+		$Plnets_target		= $this->getIntegerList(HTTP::_GP('palanets', array()));
 
 		if (empty($Plnets_target))
 		$this->printMessage(''.$LNG['rd_planet_no'].'',true,  array("game.php?page=reduceResources", 2));
@@ -48,12 +48,14 @@ class ShowReduceResourcesPage extends AbstractGamePage
 			
 			if(0 != $GLOBALS['DATABASE']->countquery("SELECT count(*) FROM ".FLEETS." WHERE `fleet_start_time` > ".TIMESTAMP." AND (`fleet_mission` = 1 OR `fleet_mission` = 6) AND `fleet_mess` = 0 AND `fleet_owner` <> ".$USER['id']." AND `fleet_end_id` = ".$planetID.";"))
 				continue;
+
+			$planeta 			= PlayerUtil::getOwnedPlanet($planetID, $USER['id']);
+			if(empty($planeta))
+				continue;
 				
 			$activeSlots		+= 1;
 			if($activeSlots > $maxSlots)
 			break;
-						
-			$planeta 			= $GLOBALS['DATABASE']->uniquequery("SELECT * FROM ".PLANETS." WHERE id = ".$planetID.";");			
 			
 			$global_resours		= $planeta[$resource['901']] + $planeta[$resource['902']] + $planeta[$resource['903']];
 			

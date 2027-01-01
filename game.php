@@ -49,7 +49,16 @@ if(isset($pageProps['requireModule']) && $pageProps['requireModule'] !== 0 && !i
 	ShowErrorPage::printError($LNG['sys_module_inactive']);
 }
 
-if(!is_callable(array($pageObj, $mode))) {	
+$modeValid	= false;
+if(is_callable(array($pageObj, $mode))) {
+	$modeMethod	= new ReflectionMethod($pageObj, $mode);
+	$modeValid	= $modeMethod->isPublic()
+		&& !$modeMethod->isConstructor()
+		&& strpos($mode, '__') !== 0
+		&& $modeMethod->getNumberOfRequiredParameters() === 0;
+}
+
+if(!$modeValid) {
 	if(!isset($pageProps['defaultController']) || !is_callable(array($pageObj, $pageProps['defaultController']))) {
 		ShowErrorPage::printError($LNG['page_doesnt_exist']);
 	}

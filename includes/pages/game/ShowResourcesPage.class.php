@@ -43,7 +43,7 @@ class ShowResourcesPage extends AbstractGamePage
             
             foreach($reslist['prod'] as $ProdID)
             { 
-                $sql .= "UPDATE %%PLANETS%% SET
+                $sql = "UPDATE %%PLANETS%% SET
                     ".$resource[$ProdID]."_porcent = '11'
 					WHERE id_owner = :userID;";
                 $db->update($sql, array(
@@ -78,7 +78,7 @@ class ShowResourcesPage extends AbstractGamePage
             
             foreach($reslist['prod'] as $ProdID)
             { 
-                $sql .= "UPDATE %%PLANETS%% SET
+                $sql = "UPDATE %%PLANETS%% SET
                     ".$resource[$ProdID]."_porcent = '0'
 					WHERE id_owner = :userID;";
                 $db->update($sql, array(

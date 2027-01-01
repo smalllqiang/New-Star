@@ -31,7 +31,7 @@ class ShowBuddyListPage extends AbstractGamePage
 		$this->initTemplate();
 		$this->setWindow('popup');
 		
-		$id	= HTTP::_GP('id', 0);
+		$id	= (int) HTTP::_GP('id', 0);
 		
 		if($id == $USER['id'])
 		{
@@ -39,6 +39,16 @@ class ShowBuddyListPage extends AbstractGamePage
 		}
 		
 		$db = Database::get();
+
+		$sql = "SELECT id FROM %%USERS%% WHERE id = :friendID AND universe = :universe;";
+		$existsUser = $db->selectSingle($sql, array(
+			':friendID'		=> $id,
+			':universe'		=> Universe::current()
+		));
+		if(empty($existsUser))
+		{
+			$this->printMessage($LNG['invalid_action']);
+		}
 
         $sql = "SELECT COUNT(*) as count FROM %%BUDDY%% WHERE (sender = :userID AND owner = :friendID) OR (owner = :userID AND sender = :friendID);";
         $exists = $db->selectSingle($sql, array(
@@ -75,7 +85,7 @@ class ShowBuddyListPage extends AbstractGamePage
 		$this->setWindow('popup');
 		$this->tplObj->execscript('window.setTimeout(parent.$.fancybox.close, 2000);');
 		
-		$id		= HTTP::_GP('id', 0);
+		$id		= (int) HTTP::_GP('id', 0);
 		$text	= HTTP::_GP('text', '', UTF8_SUPPORT);
 
 		if($id == $USER['id'])
@@ -84,6 +94,16 @@ class ShowBuddyListPage extends AbstractGamePage
 		}
 
         $db = Database::get();
+
+        $sql = "SELECT id FROM %%USERS%% WHERE id = :friendID AND universe = :universe;";
+        $existsUser = $db->selectSingle($sql, array(
+            ':friendID'      => $id,
+            ':universe'      => Universe::current()
+        ));
+        if(empty($existsUser))
+        {
+            $this->printMessage($LNG['invalid_action']);
+        }
 
         $sql = "SELECT COUNT(*) as count FROM %%BUDDY%% WHERE (sender = :userID AND owner = :friendID) OR (owner = :userID AND sender = :friendID);";
         $exists = $db->selectSingle($sql, array(
@@ -132,7 +152,7 @@ class ShowBuddyListPage extends AbstractGamePage
 	{
 		global $USER, $LNG;
 		
-		$id	= HTTP::_GP('id', 0);
+		$id	= (int) HTTP::_GP('id', 0);
 		$db = Database::get();
 
         $sql = "SELECT COUNT(*) as count FROM %%BUDDY%% WHERE id = :id AND (sender = :userID OR owner = :userID);";
@@ -143,7 +163,7 @@ class ShowBuddyListPage extends AbstractGamePage
 
 		if($isAllowed)
 		{
-			$sql = "SELECT COUNT(*) as count FROM %%BUDDY_REQUEST%% WHERE :id;";
+			$sql = "SELECT COUNT(*) as count FROM %%BUDDY_REQUEST%% WHERE id = :id;";
             $isRequest = $db->selectSingle($sql, array(
                 ':id'  => $id
             ), 'count');
@@ -178,16 +198,32 @@ class ShowBuddyListPage extends AbstractGamePage
 	{
 		global $USER, $LNG;
 		
-		$id	= HTTP::_GP('id', 0);
+		$id	= (int) HTTP::_GP('id', 0);
 		$db = Database::get();
+
+        $sql = "SELECT sender, u.username, u.lang FROM %%BUDDY%% b INNER JOIN %%USERS%% u ON sender = u.id WHERE b.id = :id AND b.owner = :userID;";
+        $sender = $db->selectSingle($sql, array(
+            ':id'       => $id,
+            ':userID'   => $USER['id']
+        ));
+
+        if(empty($sender))
+        {
+            $this->redirectTo("game.php?page=buddyList");
+        }
+
+        $sql = "SELECT COUNT(*) as count FROM %%BUDDY_REQUEST%% WHERE id = :id;";
+        $isRequest = $db->selectSingle($sql, array(
+            ':id'       => $id
+        ), 'count');
+
+        if($isRequest < 1)
+        {
+            $this->redirectTo("game.php?page=buddyList");
+        }
 
         $sql = "DELETE FROM %%BUDDY_REQUEST%% WHERE id = :id;";
         $db->delete($sql, array(
-            ':id'       => $id
-        ));
-
-        $sql = "SELECT sender, u.username, u.lang FROM %%BUDDY%% b INNER JOIN %%USERS%% u ON sender = u.id WHERE b.id = :id;";
-        $sender = $db->selectSingle($sql, array(
             ':id'       => $id
         ));
 		

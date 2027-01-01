@@ -29,19 +29,21 @@ class ShowBuyFleetPage extends AbstractGamePage
 		global $USER, $PLANET, $LNG, $pricelist, $resource, $reslist, $resglobal;
         
         //Проверка на цену покупки
-		$Element			= HTTP::_GP('Element', 0);
-		if($Element == 0){
+		$Element			= (int) HTTP::_GP('Element', 0);
+		if($Element == 0 || !in_array($Element, $reslist['fleet'], true) || in_array($Element, $reslist['not_bought'], true)
+			|| !BuildFunctions::isTechnologieAccessible($USER, $PLANET, $Element, array())){
 			$this->printMessage(''.$LNG['bd_limit'].'',true, array('game.php?page=buyFleet', 2));	
         }
         //Проверка на колличество покупки
-		$Count			= max(0, round(HTTP::_GP('count', 0.0)));
-        if($Count == 0){
+		$Count			= max(0, (int) round(HTTP::_GP('count', 0.0)));
+		$MaxCount		= max(1, (int) Config::get()->max_fleet_per_build);
+        if($Count == 0 || $Count > $MaxCount){
             $this->printMessage(''.$LNG['bd_limit'].'',true, array('game.php?page=buyFleet', 2));	
         }
         //Цена
 		$cost			= BuildFunctions::instantPurchasePrice($Element) * $Count;
         //Ограничение по технологиям и $reslist
-		if(!empty($Element) && in_array($Element, $reslist['fleet']) && BuildFunctions::isTechnologieAccessible($USER, $PLANET, $Element, array()) && in_array($Element, $reslist['fleet']) || in_array($Element, $reslist['not_bought']))
+		if(in_array($Element, $reslist['fleet'], true))
 		{ 
             //Нехватка ресурса.
 			if($USER[$resource[$resglobal['buy_instantly']]] < $cost )

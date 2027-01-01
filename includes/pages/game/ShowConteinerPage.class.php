@@ -35,6 +35,19 @@ class ShowConteinerPage extends AbstractGamePage
         }
 	
         if($conts >0 && $USER['container'] >= $conts){
+            $db = Database::get();
+            $db->update('UPDATE %%USERS%% SET container = container - :count WHERE id = :userID AND container >= :count;', array(
+                ':count'    => $conts,
+                ':userID'   => $USER['id']
+            ));
+
+            if($db->rowCount() < 1)
+            {
+                $this->printMessage(''.$LNG['cont_not_cont_user'].'',true, array("game.php?page=conteiner", 3));
+            }
+
+            $USER['container'] -= $conts;
+
             $i = 1; 
             while ($i <= $conts) { 
             
@@ -145,8 +158,6 @@ class ShowConteinerPage extends AbstractGamePage
                     include('includes/subclasses/subclass.ConteinerLog.php');
                 
                 }
-                // отнимаем 1 контейнер после открытия
-                $USER['container'] -= 1;
                 //С помощью оператора ++ увеличиваем $i на единицу; при каждом проходе цикла:
                 $i++;
             }

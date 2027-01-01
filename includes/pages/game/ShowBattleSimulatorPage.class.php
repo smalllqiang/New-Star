@@ -24,21 +24,59 @@ class ShowBattleSimulatorPage extends AbstractGamePage
 		parent::__construct();
 	}
 
+	private function sanitizeBattleUnits($units, $allowed)
+	{
+		$result = array();
+
+		if(!is_array($units))
+		{
+			return $result;
+		}
+
+		foreach($units as $ID => $Count)
+		{
+			$ID = (int) $ID;
+			if(!in_array($ID, $allowed, true) || !is_scalar($Count) || !is_numeric($Count))
+			{
+				continue;
+			}
+
+			$Count = (float) $Count;
+			if($Count <= 0)
+			{
+				continue;
+			}
+
+			$result[$ID] = $Count;
+		}
+
+		return $result;
+	}
+
 	function send()
 	{
 		global $reslist, $pricelist, $LNG, $resource;
 		
-		if(!isset($_REQUEST['battleinput']) || !is_array($_REQUEST['battleinput'])) {
+		$BattleArray	= HTTP::_GP('battleinput', array());
+		if(empty($BattleArray) || !is_array($BattleArray)) {
 			$this->sendJSON(0);
 		}
-		
-		$BattleArray	= $_REQUEST['battleinput'];
+
 		$attackers		= array();
 		$defenders		= array();
 		$elements	= array(0, 0);
+		$slotCount		= 0;
 		foreach($BattleArray as $BattleSlotID => $BattleSlot)
 		{
-			if(isset($BattleSlot[0]) && (array_sum($BattleSlot[0]) > 0 || $BattleSlotID == 0))
+			$BattleSlotID	= (int) $BattleSlotID;
+			$slotCount++;
+			if($slotCount > 20 || !is_array($BattleSlot))
+			{
+				break;
+			}
+
+			$attackerUnits	= isset($BattleSlot[0]) ? $this->sanitizeBattleUnits($BattleSlot[0], $reslist['fleet']) : array();
+			if(!empty($attackerUnits) || ($BattleSlotID == 0 && isset($BattleSlot[0]) && is_array($BattleSlot[0])))
 			{
 				$attacker	= array();
 				$attacker['fleetDetail'] 		= array(
@@ -62,28 +100,22 @@ class ShowBattleSimulatorPage extends AbstractGamePage
 					'dm_attack' => 0
 				); 
                 
-                foreach($reslist['battle_bonus'] as $bonus){
+               foreach($reslist['battle_bonus'] as $bonus){
+					$bonusValue	= isset($BattleSlot[0][$bonus]) && is_scalar($BattleSlot[0][$bonus]) && is_numeric($BattleSlot[0][$bonus]) ? (float) $BattleSlot[0][$bonus] : 0;
                     $attacker['player']				+= array(
-                        ''.$resource[$bonus].'' => $BattleSlot[0][$bonus],
+                        ''.$resource[$bonus].'' => $bonusValue,
                     ); 
                 }
 				
 				$attacker['player']['factor']	= getFactors($attacker['player'], 'attack');
 				
-				foreach($BattleSlot[0] as $ID => $Count)
-				{
-					if(!in_array($ID, $reslist['fleet']) || $BattleSlot[0][$ID] <= 0)
-					{
-						unset($BattleSlot[0][$ID]);
-					}
-				}
-				
-				$attacker['unit'] 	= $BattleSlot[0];
+				$attacker['unit'] 	= $attackerUnits;
 				
 				$attackers[]	= $attacker;
 			}
 				
-			if(isset($BattleSlot[1]) && (array_sum($BattleSlot[1]) > 0 || $BattleSlotID == 0))
+			$defenderUnits	= isset($BattleSlot[1]) ? $this->sanitizeBattleUnits($BattleSlot[1], array_merge($reslist['fleet'], $reslist['defense'])) : array();
+			if(!empty($defenderUnits) || ($BattleSlotID == 0 && isset($BattleSlot[1]) && is_array($BattleSlot[1])))
 			{
 				$defender	= array();
 				$defender['fleetDetail'] 		= array(
@@ -107,23 +139,16 @@ class ShowBattleSimulatorPage extends AbstractGamePage
 					'dm_defensive' => 0,
 				); 
                 
-                foreach($reslist['battle_bonus'] as $bonus){
+               foreach($reslist['battle_bonus'] as $bonus){
+					$bonusValue	= isset($BattleSlot[1][$bonus]) && is_scalar($BattleSlot[1][$bonus]) && is_numeric($BattleSlot[1][$bonus]) ? (float) $BattleSlot[1][$bonus] : 0;
                     $defender['player']				+= array(
-                        ''.$resource[$bonus].'' => $BattleSlot[1][$bonus],
+                        ''.$resource[$bonus].'' => $bonusValue,
                     ); 
                 }
 				
 				$defender['player']['factor']	= getFactors($defender['player'], 'attack');
 				
-				foreach($BattleSlot[1] as $ID => $Count)
-				{
-					if((!in_array($ID, $reslist['fleet']) && !in_array($ID, $reslist['defense'])) || $BattleSlot[1][$ID] <= 0)
-					{
-						unset($BattleSlot[1][$ID]);
-					}
-				}
-				
-				$defender['unit'] 	= $BattleSlot[1];
+				$defender['unit'] 	= $defenderUnits;
 				$defenders[]	= $defender;
 			}
 		}
@@ -142,10 +167,13 @@ class ShowBattleSimulatorPage extends AbstractGamePage
 		
 		if($combatResult['won'] == "a")
 		{
+			$stealMetal		= isset($BattleArray[0][1][901]) && is_scalar($BattleArray[0][1][901]) && is_numeric($BattleArray[0][1][901]) ? max(0, (float) $BattleArray[0][1][901]) : 0;
+			$stealCrystal	= isset($BattleArray[0][1][902]) && is_scalar($BattleArray[0][1][902]) && is_numeric($BattleArray[0][1][902]) ? max(0, (float) $BattleArray[0][1][902]) : 0;
+			$stealDeuterium	= isset($BattleArray[0][1][903]) && is_scalar($BattleArray[0][1][903]) && is_numeric($BattleArray[0][1][903]) ? max(0, (float) $BattleArray[0][1][903]) : 0;
 			$stealResource = calculateSteal($attackers, array(
-			'metal' => $BattleArray[0][1][901],
-			'crystal' => $BattleArray[0][1][902],
-			'deuterium' => $BattleArray[0][1][903]
+			'metal' => $stealMetal,
+			'crystal' => $stealCrystal,
+			'deuterium' => $stealDeuterium
 			), true);
 		}
 		else
@@ -232,7 +260,7 @@ class ShowBattleSimulatorPage extends AbstractGamePage
 
 		$BattleArray	= array();
 
-		$Slots			= HTTP::_GP('slots', 1);
+		$Slots			= min(max((int) HTTP::_GP('slots', 1), 1), 20);
 
         foreach($reslist['battle_bonus'] as $bonus){
             $BattleArray[0][0][$bonus]	= $USER[$resource[$bonus]];
@@ -254,11 +282,17 @@ class ShowBattleSimulatorPage extends AbstractGamePage
 			$BattleArray	= HTTP::_GP('battleinput', array());
 		}
 		
-		if(isset($_REQUEST['im']))
+		$Incoming	= HTTP::_GP('im', array());
+		if(is_array($Incoming))
 		{
-			foreach($_REQUEST['im'] as $ID => $Count)
+			foreach($Incoming as $ID => $Count)
 			{
-				$BattleArray[0][1][$ID]	= floatToString($Count);
+				$ID		= (int) $ID;
+				if(!is_scalar($Count) || !is_numeric($Count))
+				{
+					continue;
+				}
+				$BattleArray[0][1][$ID]	= floatToString(max(0, (float) $Count));
 			}
 		}
 		

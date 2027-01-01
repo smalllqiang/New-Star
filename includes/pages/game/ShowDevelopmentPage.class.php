@@ -34,7 +34,7 @@ class ShowDevelopmentPage extends AbstractGamePage
 			return;
 		}
         
-        $amount = HTTP::_GP('amount', 0);
+        $amount = $this->getAmount($Element, 'game.php?page=development');
 		$USER[$resource[$Element]]	= max($USER[$resource[$Element]], TIMESTAMP) + ($pricelist[$Element]['time']) * $amount;
         
         $href = 'game.php?page=development'; 

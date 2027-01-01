@@ -100,16 +100,19 @@ class ShowRaportPage extends AbstractGamePage
 				WHERE id IN (SELECT uid FROM %%TOPKB_USERS%% WHERE %%TOPKB_USERS%%.rid = %%RW%%.rid AND role = 2)
 			) as defender
 			FROM %%RW%%
-			WHERE rid = :reportID;";
+			WHERE rid = :reportID AND EXISTS (
+				SELECT 1 FROM %%TOPKB%% WHERE %%TOPKB%%.rid = %%RW%%.rid AND %%TOPKB%%.universe = :universe
+			);";
 		$reportData = $db->selectSingle($sql, array(
-			':reportID'	=> $RID
+			':reportID'	=> $RID,
+			':universe'	=> Universe::current()
 		));
 
-		$Info		= array($reportData["attacker"], $reportData["defender"]);
-		
-		if(!isset($reportData)) {
+		if(empty($reportData)) {
 			$this->printMessage($LNG['sys_raport_not_found']);
 		}
+
+		$Info		= array($reportData["attacker"], $reportData["defender"]);
 		
 		$combatReport			= unserialize($reportData['raport']);
 		$combatReport['time']	= _date($LNG['php_tdformat'], $combatReport['time'], $USER['timezone']);
@@ -135,24 +138,32 @@ class ShowRaportPage extends AbstractGamePage
 
 		$RID		= HTTP::_GP('raport', '');
 
-		$sql = "SELECT raport,attacker,defender FROM %%RW%% WHERE rid = :reportID;";
+		$sql = "SELECT raport,attacker,defender,
+			EXISTS (
+				SELECT 1 FROM %%TOPKB%% WHERE %%TOPKB%%.rid = %%RW%%.rid AND %%TOPKB%%.universe = :universe
+			) as isPublic
+			FROM %%RW%% WHERE rid = :reportID;";
 		$reportData = $db->selectSingle($sql, array(
-			':reportID'	=> $RID
+			':reportID'	=> $RID,
+			':universe'	=> Universe::current()
 		));
 
 		if(empty($reportData)) {
 			$this->printMessage($LNG['sys_raport_not_found']);
 		}
 		
-		// empty is BC for pre r2484
-		$isAttacker = empty($reportData['attacker']) || in_array($USER['id'], explode(",", $reportData['attacker']));
-		$isDefender = empty($reportData['defender']) || in_array($USER['id'], explode(",", $reportData['defender']));
+		$isAttacker = !empty($reportData['attacker'])
+			&& in_array((string) $USER['id'], array_filter(explode(',', $reportData['attacker']), 'strlen'), true);
+		$isDefender = !empty($reportData['defender'])
+			&& in_array((string) $USER['id'], array_filter(explode(',', $reportData['defender']), 'strlen'), true);
 		
-		if(empty($reportData)) {
+		if(!$isAttacker && !$isDefender && empty($reportData['isPublic']))
+		{
 			$this->printMessage($LNG['sys_raport_not_found']);
 		}
 
 		$combatReport			= unserialize($reportData['raport']);
+
 		if($isAttacker && !$isDefender && $combatReport['result'] == 'r' && count($combatReport['rounds']) <= 2) {
 			$this->printMessage($LNG['sys_raport_lost_contact']);
 		}

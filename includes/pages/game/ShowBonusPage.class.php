@@ -28,10 +28,27 @@ class ShowBonusPage extends AbstractGamePage
 	{		
 		global $USER, $PLANET, $LNG, $resource;
         
-		if($USER['bonus_time'] > TIMESTAMP || !$USER['urlaubs_modus'] == 0)		
+        if($USER['bonus_time'] > TIMESTAMP || $USER['urlaubs_modus'] != 0)
 			$this->redirectTo('game.php');
+
+        $time			 = (TIMESTAMP + 86400);
+
+        $db = Database::get();
+        $sql = 'UPDATE %%USERS%% SET bonus_time = :time WHERE id = :userID AND bonus_time <= :now;';
+        $db->update($sql, array(
+            ':time'     => $time,
+            ':now'      => TIMESTAMP,
+            ':userID'   => $USER['id']
+        ));
+
+        if($db->rowCount() < 1)
+        {
+            $this->redirectTo('game.php');
+        }
+
+        $USER['bonus_time'] = $time;
         
-		$bonus = array(
+        $bonus = array(
 			921	=> rand(100,1000),
 			922	=> rand(15,100),
 			924	=> rand(1,3),
@@ -42,16 +59,7 @@ class ShowBonusPage extends AbstractGamePage
 			$USER[$resource[$id]]	+= $bonus[$id];
 		}
         
-		$time			 = (TIMESTAMP + 86400);
-        
-		$db = Database::get();
-		$sql = 'UPDATE %%USERS%% SET bonus_time = :time WHERE id = :userID;';
-			$db->update($sql, array(
-				':time'		   => $time,
-				':userID'	   => $USER['id']
-			));
-            
-		$bonusList	= array();
+        $bonusList	= array();
         
 		foreach($bonus as $id => $key)
 		{

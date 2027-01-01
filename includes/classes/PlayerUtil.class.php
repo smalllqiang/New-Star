@@ -617,6 +617,89 @@ class PlayerUtil
 		return false;
 	}
 
+	/**
+	 * Load a planet only when it belongs to the given player.
+	 *
+	 * @param int  $planetId
+	 * @param int  $userId
+	 * @param bool $onlyAlive
+	 * @return array|false
+	 */
+	static public function getOwnedPlanet($planetId, $userId, $onlyAlive = true)
+	{
+		$planetId	= (int) $planetId;
+		$userId		= (int) $userId;
+
+		if($planetId <= 0 || $userId <= 0)
+		{
+			return false;
+		}
+
+		$sql	= 'SELECT * FROM %%PLANETS%% WHERE id = :planetId AND id_owner = :userId';
+		if($onlyAlive)
+		{
+			$sql	.= ' AND destruyed = 0';
+		}
+		$sql	.= ';';
+
+		return Database::get()->selectSingle($sql, array(
+			':planetId'	=> $planetId,
+			':userId'	=> $userId,
+		));
+	}
+
+	/**
+	 * Check whether a player is a member of an alliance.
+	 *
+	 * @param int $userId
+	 * @param int $allianceId
+	 * @return bool
+	 */
+	static public function isAllianceMember($userId, $allianceId)
+	{
+		$userId		= (int) $userId;
+		$allianceId	= (int) $allianceId;
+
+		if($userId <= 0 || $allianceId <= 0)
+		{
+			return false;
+		}
+
+		$sql	= 'SELECT COUNT(*) as count FROM %%USERS%% WHERE id = :userId AND ally_id = :allianceId;';
+		$count	= Database::get()->selectSingle($sql, array(
+			':userId'		=> $userId,
+			':allianceId'	=> $allianceId,
+		), 'count');
+
+		return (int) $count > 0;
+	}
+
+	/**
+	 * Load a fleet only when it belongs to the given player.
+	 *
+	 * @param int    $fleetId
+	 * @param int    $userId
+	 * @param string $select
+	 * @return array|false
+	 */
+	static public function getOwnedFleet($fleetId, $userId, $select = '*')
+	{
+		$fleetId	= (int) $fleetId;
+		$userId		= (int) $userId;
+
+		if($fleetId <= 0 || $userId <= 0)
+		{
+			return false;
+		}
+
+		$sql	= 'SELECT '.$select.' FROM %%FLEETS%% WHERE fleet_id = :fleetId AND fleet_owner = :userId;';
+
+		return Database::get()->selectSingle($sql, array(
+			':fleetId'	=> $fleetId,
+			':userId'	=> $userId,
+		));
+	}
+
 	static public function sendMessage($userId, $senderId, $senderName, $messageType, $subject, $text, $time, $parentID = NULL, $unread = 1, $universe = NULL)
 	{
 		if(is_null($universe))

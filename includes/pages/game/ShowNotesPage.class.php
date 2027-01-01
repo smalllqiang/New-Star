@@ -91,10 +91,13 @@ class ShowNotesPage extends AbstractGamePage
 	public function insert()
 	{
 		global $LNG, $USER;
-		$priority 	= HTTP::_GP('priority', 1);
+		$priority 	= (int) HTTP::_GP('priority', 1);
 		$title 		= HTTP::_GP('title', '', true);
 		$text 		= HTTP::_GP('text', '', true);
-		$id			= HTTP::_GP('id', 0);	
+		$id			= (int) HTTP::_GP('id', 0);	
+		if(!in_array($priority, array(0, 1, 2), true)) {
+			$priority = 1;
+		}
 		$title 		= !empty($title) ? $title : $LNG['nt_no_title'];
 		$text 		= !empty($text) ? $text : $LNG['nt_no_text'];
 
@@ -110,10 +113,11 @@ class ShowNotesPage extends AbstractGamePage
                 ':text'     => $text,
                 ':universe' => Universe::current()
             ));
-        } else {
-			$sql	= "UPDATE %%NOTES%% SET time = :time, priority = :priority, title = :title, text = :text WHERE id = :noteID;";
+		} else {
+			$sql	= "UPDATE %%NOTES%% SET time = :time, priority = :priority, title = :title, text = :text WHERE id = :noteID AND owner = :userID;";
             $db->update($sql, array(
                 ':noteID'   => $id,
+                ':userID'   => $USER['id'],
                 ':time'     => TIMESTAMP,
                 ':priority' => $priority,
                 ':title'    => $title,
@@ -128,9 +132,7 @@ class ShowNotesPage extends AbstractGamePage
 	{
 		global $USER;
 
-		$deleteIds	= HTTP::_GP('delmes', array());
-		$deleteIds	= array_keys($deleteIds);
-		$deleteIds	= array_filter($deleteIds, 'is_numeric');
+		$deleteIds	= $this->getIntegerKeys(HTTP::_GP('delmes', array()));
 
 		if(!empty($deleteIds))
 		{

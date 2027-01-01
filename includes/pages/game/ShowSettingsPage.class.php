@@ -239,6 +239,23 @@ class ShowSettingsPage extends AbstractGamePage
 		
 		$spycount			= min(max(round($spycount), 1), 4294967295);
 		$fleetactions		= min(max($fleetactions, 1), 99);
+
+		$planetSort			= in_array((int) $planetSort, array(0, 1, 2), true) ? (int) $planetSort : 0;
+		$planetOrder		= (int) $planetOrder === 1 ? 1 : 0;
+		$queueMessages		= (int) $queueMessages === 1 ? 1 : 0;
+		$spyMessagesMode	= (int) $spyMessagesMode === 1 ? 1 : 0;
+		$galaxySpy			= (int) $galaxySpy === 1 ? 1 : 0;
+		$galaxyMessage		= (int) $galaxyMessage === 1 ? 1 : 0;
+		$galaxyBuddyList	= (int) $galaxyBuddyList === 1 ? 1 : 0;
+		$galaxyMissle		= (int) $galaxyMissle === 1 ? 1 : 0;
+		$blockPM			= (int) $blockPM === 1 ? 1 : 0;
+		$delete				= (int) $delete === 1 ? 1 : 0;
+		$vacation			= (int) $vacation === 1 ? 1 : 0;
+
+		if(!in_array($timezone, DateTimeZone::listIdentifiers(), true))
+		{
+			$timezone = Config::get()->timezone;
+		}
 		
 		$language			= array_key_exists($language, $LNG->getAllowedLangs(false)) ? $language : $LNG->getLanguage();		
 		$theme				= array_key_exists($theme, Theme::getAvalibleSkins()) ? $theme : $THEME->getThemeName();

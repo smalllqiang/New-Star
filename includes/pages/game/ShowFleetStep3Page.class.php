@@ -38,8 +38,8 @@ class ShowFleetStep3Page extends AbstractGamePage
 		$TransportDeuterium		= max(0, round(HTTP::_GP('deuterium', 0.0)));
 		$stayTime 				= HTTP::_GP('staytime', 0);
 		$token					= HTTP::_GP('token', '');
-        $maxwave				= HTTP::_GP('maxwave', 1); 
-		$sector                 = HTTP::_GP('sectors',3);
+        $maxwave				= (int) HTTP::_GP('maxwave', 1); 
+		$sector                 = (int) HTTP::_GP('sectors',3);
 
 		$config					= Config::get();
 
@@ -120,10 +120,11 @@ class ShowFleetStep3Page extends AbstractGamePage
 
         if(!empty($fleetGroup))
 		{
-            $sql = "SELECT ankunft FROM %%USERS_ACS%% INNER JOIN %%AKS%% ON id = acsID
-			WHERE acsID = :acsID AND :maxFleets > (SELECT COUNT(*) FROM %%FLEETS%% WHERE fleet_group = :acsID);";
+            $sql = "SELECT ankunft FROM %%USERS_ACS%% AS ua INNER JOIN %%AKS%% AS aks ON aks.id = ua.acsID
+			WHERE ua.acsID = :acsID AND ua.userID = :userID AND :maxFleets > (SELECT COUNT(*) FROM %%FLEETS%% WHERE fleet_group = :acsID);";
             $ACSTime = $db->selectSingle($sql, array(
                 ':acsID'        => $fleetGroup,
+                ':userID'       => $USER['id'],
                 ':maxFleets'    => $config->max_fleets_per_acs,
             ), 'ankunft');
 
@@ -263,6 +264,13 @@ class ShowFleetStep3Page extends AbstractGamePage
 		
 		if (!in_array($targetMission, $availableMissions['MissionSelector'])) {
 			$this->printMessage($LNG['fl_invalid_mission'], array(array(
+				'label'	=> $LNG['sys_back'],
+				'url'	=> 'game.php?page=fleetStep2'
+			)));
+		}
+
+		if ($targetMission == 18 && !isset($availableMissions['Sector'][$sector])) {
+			$this->printMessage($LNG['fl_invalid_target'], array(array(
 				'label'	=> $LNG['sys_back'],
 				'url'	=> 'game.php?page=fleetStep2'
 			)));

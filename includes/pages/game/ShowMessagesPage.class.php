@@ -27,11 +27,12 @@ class ShowMessagesPage extends AbstractGamePage
 	function delonemsg()
     {
         global $USER, $LNG;
-        $MsgID	= HTTP::_GP('MsgID', 0);
+        $MsgID	= (int) HTTP::_GP('MsgID', 0);
 		$db = Database::get();
-		$sql = "UPDATE %%MESSAGES%% SET message_deleted = 1 WHERE message_id = :MsgID;";
+		$sql = "UPDATE %%MESSAGES%% SET message_deleted = 1 WHERE message_id = :MsgID AND message_owner = :userID;";
         $db->update($sql, array(
-             ':MsgID'       => $MsgID
+             ':MsgID'       => $MsgID,
+             ':userID'      => $USER['id']
         ));
 		
         $this->sendJSON("OK");
@@ -49,10 +50,13 @@ class ShowMessagesPage extends AbstractGamePage
 	{
         global $THEME, $LNG, $USER;
 		$this->setWindow('ajax');
-        $MsgID  	= HTTP::_GP('MsgID', '');
+        $MsgID  	= (int) HTTP::_GP('MsgID', 0);
         $db = Database::get();
-        $sql	= "UPDATE %%MESSAGES%% SET message_type = 200 WHERE message_id = ".$MsgID.";";
-		$db->update($sql, array());
+        $sql	= "UPDATE %%MESSAGES%% SET message_type = 200 WHERE message_id = :MsgID AND message_owner = :userID;";
+		$db->update($sql, array(
+			':MsgID'	=> $MsgID,
+			':userID'	=> $USER['id']
+		));
 	}
 
     function view()
@@ -185,7 +189,7 @@ class ShowMessagesPage extends AbstractGamePage
 
         $MessCategory  	= HTTP::_GP('messcat', 100);
         $page		 	= HTTP::_GP('page', 1);
-        $messageIDs		= HTTP::_GP('messageID', array());
+        $messageIDs		= $this->getIntegerKeys(HTTP::_GP('messageID', array()));
 
         $redirectUrl	= 'game.php?page=messages&category='.$MessCategory.'&side='.$page;
 
@@ -234,14 +238,12 @@ class ShowMessagesPage extends AbstractGamePage
                     $this->redirectTo($redirectUrl);
                 }
 
-                $messageIDs	= array_filter($messageIDs, 'is_numeric');
-
                 if(empty($messageIDs))
                 {
                     $this->redirectTo($redirectUrl);
                 }
 
-                $sql = 'UPDATE %%MESSAGES%% SET message_unread = 0 WHERE message_id IN ('.implode(',', array_keys($messageIDs)).') AND message_owner = :userID;';
+                $sql = 'UPDATE %%MESSAGES%% SET message_unread = 0 WHERE message_id IN ('.implode(',', $messageIDs).') AND message_owner = :userID;';
                 $db->update($sql, array(
                     ':userID'       => $USER['id'],
                 ));
@@ -282,21 +284,19 @@ class ShowMessagesPage extends AbstractGamePage
                     $this->redirectTo($redirectUrl);
                 }
 
-                $messageIDs	= array_filter($messageIDs, 'is_numeric');
-
                 if(empty($messageIDs))
                 {
                     $this->redirectTo($redirectUrl);
                 }
 
                 if(Config::get()->message_delete_behavior == 1) {
-                    $sql = 'UPDATE %%MESSAGES%% SET message_deleted = :timestamp WHERE message_id IN (' . implode(',', array_keys($messageIDs)) . ') AND message_owner = :userId;';
+                    $sql = 'UPDATE %%MESSAGES%% SET message_deleted = :timestamp WHERE message_id IN (' . implode(',', $messageIDs) . ') AND message_owner = :userId;';
                     $db->update($sql, array(
                         ':timestamp' => TIMESTAMP,
                         ':userId' => $USER['id'],
                     ));
                 } else {
-                    $sql = 'DELETE FROM %%MESSAGES%% WHERE message_id IN (' . implode(',', array_keys($messageIDs)) . ') AND message_owner = :userId;';
+                    $sql = 'DELETE FROM %%MESSAGES%% WHERE message_id IN (' . implode(',', $messageIDs) . ') AND message_owner = :userId;';
                     $db->delete($sql, array(
                         ':userId' => $USER['id'],
                     ));
@@ -308,14 +308,12 @@ class ShowMessagesPage extends AbstractGamePage
 					$this->redirectTo($redirectUrl);
 				}	
 				
-				$messageIDs	= array_filter($messageIDs, 'is_numeric');
-				
 				if(empty($messageIDs))
 				{
 					$this->redirectTo($redirectUrl);
 				}
 				
-                $sql	= 'UPDATE %%MESSAGES%% SET message_type = 200 WHERE message_id IN (' . implode(',', array_keys($messageIDs)) . ') AND message_owner = :userId;';
+                $sql	= 'UPDATE %%MESSAGES%% SET message_type = 200 WHERE message_id IN (' . implode(',', $messageIDs) . ') AND message_owner = :userId;';
                 $db->update($sql, array(
                     ':userId' => $USER['id'],
                 ));
@@ -326,21 +324,19 @@ class ShowMessagesPage extends AbstractGamePage
                     $this->redirectTo($redirectUrl);
                 }
 
-                $messageIDs	= array_filter($messageIDs, 'is_numeric');
-
                 if(empty($messageIDs))
                 {
                     $this->redirectTo($redirectUrl);
                 }
 
                 if(Config::get()->message_delete_behavior == 1) {
-                    $sql = 'UPDATE %%MESSAGES%% SET message_deleted = :timestamp WHERE message_id NOT IN (' . implode(',', array_keys($messageIDs)) . ') AND message_owner = :userId;';
+                    $sql = 'UPDATE %%MESSAGES%% SET message_deleted = :timestamp WHERE message_id NOT IN (' . implode(',', $messageIDs) . ') AND message_owner = :userId;';
                     $db->update($sql, array(
                         ':timestamp' => TIMESTAMP,
                         ':userId' => $USER['id'],
                     ));
                 } else {
-                    $sql = 'DELETE FROM %%MESSAGES%% WHERE message_id NOT IN ('.implode(',', array_keys($messageIDs)).') AND message_owner = :userId;';
+                    $sql = 'DELETE FROM %%MESSAGES%% WHERE message_id NOT IN ('.implode(',', $messageIDs).') AND message_owner = :userId;';
                     $db->delete($sql, array(
                         ':userId'       => $USER['id'],
                     ));

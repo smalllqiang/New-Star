@@ -81,6 +81,11 @@ class ShowFleetStep2Page extends AbstractGamePage
 			)));
 		}
 		
+		if(!FleetFunctions::CheckUserSpeed($fleetSpeed))
+		{
+			FleetFunctions::GotoFleetPage(0);
+		}
+
 		$GameSpeedFactor   		 	= FleetFunctions::GetGameSpeedFactor();		
 		$MaxFleetSpeed 				= FleetFunctions::GetFleetMaxSpeed($fleetArray, $USER);
 		$distance      				= FleetFunctions::GetTargetDistance(array($PLANET['galaxy'], $PLANET['system'], $PLANET['planet']), array($targetGalaxy, $targetSystem, $targetPlanet));
@@ -93,11 +98,6 @@ class ShowFleetStep2Page extends AbstractGamePage
 				'label'	=> $LNG['sys_back'],
 				'url'	=> 'game.php?page=fleetTable'
 			)));
-		}
-		
-		if(!FleetFunctions::CheckUserSpeed($fleetSpeed))
-		{
-			FleetFunctions::GotoFleetPage(0);
 		}
 		
 		$_SESSION['fleet'][$token]['speed']			= $MaxFleetSpeed;

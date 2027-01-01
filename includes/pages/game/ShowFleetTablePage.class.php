@@ -26,7 +26,7 @@ class ShowFleetTablePage extends AbstractGamePage
 		parent::__construct();
 	}
 	
-	public function createACS($fleetID, $fleetData) {
+	private function createACS($fleetID, $fleetData) {
 		global $USER;
 		
 		$rand 			= mt_rand(100000, 999999999);
@@ -61,7 +61,7 @@ class ShowFleetTablePage extends AbstractGamePage
 		);
 	}
 	
-	public function loadACS($fleetData) {
+	private function loadACS($fleetData) {
 		global $USER;
 		
 		$db = Database::get();
@@ -74,15 +74,16 @@ class ShowFleetTablePage extends AbstractGamePage
 		return $acsResult;
 	}
 	
-	public function getACSPageData($fleetID)
+	private function getACSPageData($fleetID)
 	{
 		global $USER, $LNG;
 		
 		$db = Database::get();
 
-        $sql = "SELECT fleet_start_time, fleet_end_id, fleet_group, fleet_mess FROM %%FLEETS%% WHERE fleet_id = :fleetID;";
+        $sql = "SELECT fleet_start_time, fleet_end_id, fleet_group, fleet_mess, fleet_owner FROM %%FLEETS%% WHERE fleet_id = :fleetID AND fleet_owner = :userID;";
         $fleetData = $db->selectSingle($sql, array(
-            ':fleetID'  => $fleetID
+            ':fleetID'  => $fleetID,
+            ':userID'   => $USER['id']
         ));
 
         if ($db->rowCount() != 1)
@@ -171,10 +172,13 @@ class ShowFleetTablePage extends AbstractGamePage
 	{
 		global $USER, $LNG;
 		
-		$id	= HTTP::_GP('id', 0);
+		$id	= (int) HTTP::_GP('id', 0);
+		$db	= Database::get();
 
 		$fleet_groop = array();
-		$USER_SETING	= $GLOBALS['DATABASE']->uniquequery("SELECT fleet_groop FROM ".USERS." WHERE id = ".$USER["id"].";");
+		$USER_SETING	= $db->selectSingle("SELECT fleet_groop FROM %%USERS%% WHERE id = :userID;", array(
+			':userID'	=> $USER['id']
+		));
 						
 		if(!empty($USER_SETING['fleet_groop']))
 			$fleet_groop = unserialize($USER_SETING['fleet_groop']);
@@ -198,7 +202,11 @@ class ShowFleetTablePage extends AbstractGamePage
 			else
 				$fleet_groop_text = serialize($fleet_groop);
 		
-			$GLOBALS['DATABASE']->query("UPDATE ".USERS." SET fleet_groop = '".$fleet_groop_text."' WHERE `id` = ".$USER["id"].";");	
+			$db->update("UPDATE %%USERS%% SET fleet_groop = :fleetGroop WHERE id = :userID;", array(
+				':fleetGroop'	=> $fleet_groop_text,
+				':userID'		=> $USER['id']
+			));
+			$USER['fleet_groop']	= $fleet_groop_text;
 			
 			$this->printMessage(sprintf($LNG['fl_del_groop_mes'], $name),true, array("game.php?page=fleetTable", 3));			
 		}else	

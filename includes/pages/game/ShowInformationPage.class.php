@@ -37,6 +37,14 @@ class ShowInformationPage extends AbstractGamePage
 
 		$db = Database::get();
 
+		if($PLANET['planet_type'] != 3 || (int) $PLANET[$resource[43]] <= 0)
+		{
+			$this->sendJSON(array(
+				'message'	=> $LNG['in_jump_gate_doesnt_have_one'],
+				'error'		=> true
+			));
+		}
+
 		$NextJumpTime = self::getNextJumpWaitTime($PLANET['last_jump_time']);
 
 		if (TIMESTAMP < $NextJumpTime)
@@ -55,7 +63,7 @@ class ShowInformationPage extends AbstractGamePage
 			':userID'   => $USER['id']
 		));
 
-		if (!isset($TargetGate) || $TargetPlanet == $PLANET['id'])
+		if (empty($TargetGate) || $TargetPlanet == $PLANET['id'])
 		{
 			$this->sendJSON(array(
 				'message' => $LNG['in_jump_gate_doesnt_have_one'],
@@ -80,10 +88,10 @@ class ShowInformationPage extends AbstractGamePage
 		
 		foreach($reslist['fleet'] as $Ship)
 		{
-			if(!isset($Ships[$Ship]) || $Ship == 212)
+			if(!isset($Ships[$Ship]) || !is_scalar($Ships[$Ship]) || $Ship == 212)
 				continue;
 
-			$ShipArray[$Ship]	= max(0, min($Ships[$Ship], $PLANET[$resource[$Ship]]));
+			$ShipArray[$Ship]	= max(0, min((int) $Ships[$Ship], (int) $PLANET[$resource[$Ship]]));
 
 			if(empty($ShipArray[$Ship]))
 				continue;
@@ -143,8 +151,10 @@ class ShowInformationPage extends AbstractGamePage
 		$db = Database::get();
 
 		$Missle	= HTTP::_GP('missile', array());
-		$PLANET[$resource[502]]	-= max(0, min($Missle[502], $PLANET[$resource[502]]));
-		$PLANET[$resource[503]]	-= max(0, min($Missle[503], $PLANET[$resource[503]]));
+		$missile502	= isset($Missle[502]) && is_scalar($Missle[502]) ? (int) $Missle[502] : 0;
+		$missile503	= isset($Missle[503]) && is_scalar($Missle[503]) ? (int) $Missle[503] : 0;
+		$PLANET[$resource[502]]	-= max(0, min($missile502, (int) $PLANET[$resource[502]]));
+		$PLANET[$resource[503]]	-= max(0, min($missile503, (int) $PLANET[$resource[503]]));
 
 		$sql = "UPDATE %%PLANETS%% SET ".$resource[502]." = :resource502Val, ".$resource[503]." = :resource503Val WHERE id = :planetID;";
 		$db->update($sql, array(

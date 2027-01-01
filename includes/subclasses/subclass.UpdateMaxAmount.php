@@ -16,7 +16,8 @@
  */
 
 //$new_code
-if($amount > $pricelist[$Element]['max']){
+$amount = (int) $amount;
+if($amount < 1 || $amount > $pricelist[$Element]['max']){
     $this->printMessage(''.$LNG['bd_limit'].'',true, array($href, 2));	
 }
 //$new_code

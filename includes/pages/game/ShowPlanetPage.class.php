@@ -28,9 +28,9 @@ class ShowPlanetPage extends AbstractGamePage
 	{
 		global $LNG, $PLANET, $USER;
 
-		$galaxyr        = HTTP::_GP('galaxyt', $PLANET['galaxy']);
-		$systemr        = HTTP::_GP('systemt', $PLANET['system']);
-		$planetsr       = HTTP::_GP('planetst', $PLANET['planet']);
+		$galaxyr        = (int) HTTP::_GP('galaxyt', (int) $PLANET['galaxy']);
+		$systemr        = (int) HTTP::_GP('systemt', (int) $PLANET['system']);
+		$planetsr       = (int) HTTP::_GP('planetst', (int) $PLANET['planet']);
 		$galaxy1        = $PLANET['galaxy'];
 		$system1        = $PLANET['system'];
 		$planet1        = $PLANET['planet'];
@@ -155,7 +155,11 @@ class ShowPlanetPage extends AbstractGamePage
 	{
 		global $LNG, $PLANET, $USER;
 			
-		$totalFields    = HTTP::_GP('filds', 0);
+		$totalFields    = (int) HTTP::_GP('filds', 0);
+		if($totalFields < 0 || $totalFields > 99){
+			$this->printMessage($LNG['pla_error'], true, array('game.php?page=planet', 3));
+		}
+
 		$cost_i 		= 0;
 		$cost 			= 0;
 
@@ -164,9 +168,7 @@ class ShowPlanetPage extends AbstractGamePage
 			$cost 		= $cost + $cost_i;
 		}
 		
-		if($totalFields < 0){
-			$this->printMessage($LNG['pla_error'], true, array('game.php?page=planet', 3));
-		}elseif($USER['darkmatter'] < $cost){
+		if($USER['darkmatter'] < $cost){
 			$this->printMessage($LNG['pla_notenogu'], true, array('game.php?page=planet', 2));
 		}else{
 			$db = Database::get();
@@ -190,7 +192,11 @@ class ShowPlanetPage extends AbstractGamePage
 	{
 		global $LNG, $PLANET, $USER;
 			
-		$totalDiameter    = HTTP::_GP('diameters', 0);
+		$totalDiameter    = (int) HTTP::_GP('diameters', 0);
+		if($totalDiameter < 0 || $totalDiameter > 99){
+			$this->printMessage($LNG['pla_error'], true, array('game.php?page=planet', 3));
+		}
+
 		$cost_i 		= 0;
 		$cost 			= 0;
 
@@ -199,9 +205,7 @@ class ShowPlanetPage extends AbstractGamePage
 			$cost 		= $cost + $cost_i;
 		}
 		
-		if($totalDiameter < 0){
-			$this->printMessage($LNG['pla_error'], true, array('game.php?page=planet', 3));
-		}elseif($USER['darkmatter'] < $cost){
+		if($USER['darkmatter'] < $cost){
 			$this->printMessage($LNG['pla_notenogu'], true, array('game.php?page=planet', 2));
 		}else{
 			$db = Database::get();

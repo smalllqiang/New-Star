@@ -34,7 +34,7 @@ class ShowFairPage extends AbstractGamePage
 			return;
 		}
         
-        $amount = HTTP::_GP('amount', 0); 
+        $amount = $this->getAmount($Element, 'game.php?page=fair'); 
         
         if(TIMESTAMP <= $USER[$resource[$Element]]){
 			$this->printMessage(''.$LNG['bd_restart_no'].'', true, array('game.php?page=fair', 2));

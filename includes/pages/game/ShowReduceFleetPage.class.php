@@ -30,8 +30,11 @@ class ShowReduceFleetPage extends AbstractGamePage
 	{
 		global $LNG, $USER, $PLANET, $resource, $pricelist, $reslist;
 		
-		$Plnets_target		= HTTP::_GP('palanets', array());
-		$fleetSpeed  		= HTTP::_GP('speed', 10);
+		$Plnets_target		= $this->getIntegerList(HTTP::_GP('palanets', array()));
+		$fleetSpeed  		= (int) HTTP::_GP('speed', 10);
+
+		if(!FleetFunctions::CheckUserSpeed($fleetSpeed))
+			$fleetSpeed		= 10;
 
 		if (empty($Plnets_target))
 		$this->printMessage(''.$LNG['rd_planet_no'].'',true,  array("game.php?page=reduceFleet", 2));
@@ -47,12 +50,15 @@ class ShowReduceFleetPage extends AbstractGamePage
 				
 			if(0 != $GLOBALS['DATABASE']->countquery("SELECT count(*) FROM ".FLEETS." WHERE `fleet_start_time` > ".TIMESTAMP." AND (`fleet_mission` = 1 OR `fleet_mission` = 6) AND `fleet_mess` = 0 AND `fleet_owner` <> ".$USER['id']." AND `fleet_end_id` = ".$planetID.";"))
 				continue;
+
+			$planeta 			= PlayerUtil::getOwnedPlanet($planetID, $USER['id']);
+			if(empty($planeta))
+				continue;
 				
 			$activeSlots		+= 1;
 			if($activeSlots > $maxSlots)
 			break;
 						
-			$planeta 			= $GLOBALS['DATABASE']->uniquequery("SELECT * FROM ".PLANETS." WHERE id = ".$planetID.";");			
 			list($USER, $planeta)	= $this->ecoObj->CalcResource($USER, $planeta, true);
 			
 			$global_resours		= $planeta[$resource['903']];
@@ -109,7 +115,10 @@ class ShowReduceFleetPage extends AbstractGamePage
 	{
 		global $USER, $PLANET, $LNG, $resource, $pricelist, $reslist;
 		
-		$fleetSpeed  		= HTTP::_GP('speed', 10);
+		$fleetSpeed  		= (int) HTTP::_GP('speed', 10);
+
+		if(!FleetFunctions::CheckUserSpeed($fleetSpeed))
+			$fleetSpeed		= 10;
 		
 		if($USER['urlaubs_modus']==1)
 			$this->printMessage(''.$LNG['rd_fleet_po'].'',true,  array("game.php?page=fleetTable", 2));
@@ -145,7 +154,7 @@ class ShowReduceFleetPage extends AbstractGamePage
 			unset($CPLANET);
 		}
 		
-		$ACSList 		= $this->GetAvalibleACS();
+		$ACSList 		= $this->GetAvalibleACS($fleetSpeed);
 		
 		$this->tplObj->assign_vars(array(		
 			'ACSList' 		=> $ACSList,
@@ -157,11 +166,19 @@ class ShowReduceFleetPage extends AbstractGamePage
 		$this->display('page.reduceFleet.default.tpl');
 	}
 	
-	private function GetAvalibleACS()
+	private function GetAvalibleACS($fleetSpeed = null)
 	{
 		global $USER, $PLANET, $resource, $pricelist, $reslist;
 		
-		$fleetSpeed  		= HTTP::_GP('speed', 10);
+		if(is_null($fleetSpeed))
+		{
+			$fleetSpeed		= (int) HTTP::_GP('speed', 10);
+		}
+
+		if(!FleetFunctions::CheckUserSpeed($fleetSpeed))
+		{
+			$fleetSpeed		= 10;
+		}
 		
 		$ACSResult 	= $GLOBALS['DATABASE']->query("SELECT * FROM ".PLANETS." WHERE id_owner = ".$USER['id']." AND destruyed = 0 AND deuterium <> 0 AND id <> ".$PLANET['id'].";");
 		

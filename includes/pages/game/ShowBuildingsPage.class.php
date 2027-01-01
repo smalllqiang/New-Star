@@ -177,7 +177,8 @@ class ShowBuildingsPage extends AbstractGamePage
 	private function AddBuildingToQueue($Element, $lvlup, $lvlup1, $levelToBuildInFo, $AddMode = true)
 	{
 		if($this->bOnInsert==FALSE){
-			$this->build_anz=(int)$lvlup - $levelToBuildInFo;
+			$this->build_anz = (int) $lvlup - (int) $levelToBuildInFo;
+			$this->build_anz = min($this->build_anz, 1000);
 			if($this->build_anz>=1){
 				$this->bOnInsert=TRUE;
 				while($this->build_anz>0){
@@ -269,6 +270,20 @@ class ShowBuildingsPage extends AbstractGamePage
 				
 			if($pricelist[$Element]['max'] < $BuildLevel)
 				return;
+
+			if($AddMode)
+			{
+				$costResources	= BuildFunctions::getElementPrice($USER, $PLANET, $Element, false, $BuildLevel - 1);
+			}
+			else
+			{
+				$costResources	= BuildFunctions::getElementPrice($USER, $PLANET, $Element, true, $BuildLevel + 1);
+			}
+
+			if(!BuildFunctions::isElementBuyable($USER, $PLANET, $Element, $costResources))
+				return;
+
+			include('includes/subclasses/subclass.ResMinus.php');
 				
 			$elementTime    			= BuildFunctions::getBuildingTime($USER, $PLANET, $Element, NULL, !$AddMode, $BuildLevel);
 			$BuildEndTime				= $CurrentQueue[$ActualCount - 1][3] + $elementTime;

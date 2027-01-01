@@ -149,43 +149,71 @@ class ShowFleetStep1Page extends AbstractGamePage
         $db = Database::get();
 
 		$ShortcutData	= $_REQUEST['shortcut'];
+		if(!is_array($ShortcutData))
+		{
+			$this->sendJSON($LNG['fl_shortcut_saved']);
+		}
+
 		$ShortcutUser	= $this->GetUserShotcut();
 		foreach($ShortcutData as $ID => $planetData) {
+			if(!is_array($planetData))
+			{
+				continue;
+			}
+
+			$name	= isset($planetData['name']) && is_scalar($planetData['name']) ? trim((string) $planetData['name']) : '';
+			if($name !== '' && !PlayerUtil::isNameValid($name))
+			{
+				continue;
+			}
+			$name	= substr($name, 0, 32);
+			$galaxy	= isset($planetData['galaxy']) ? (int) $planetData['galaxy'] : 0;
+			$system	= isset($planetData['system']) ? (int) $planetData['system'] : 0;
+			$planet	= isset($planetData['planet']) ? (int) $planetData['planet'] : 0;
+			$type	= isset($planetData['type']) ? (int) $planetData['type'] : 0;
+
+			if(!in_array($type, array(1, 2, 3), true))
+			{
+				$type	= 1;
+			}
+
 			if(!isset($ShortcutUser[$ID])) {
-				if(empty($planetData['name']) || empty($planetData['galaxy']) || empty($planetData['system']) || empty($planetData['planet'])) {
+				if($name === '' || $galaxy < 1 || $system < 1 || $planet < 1
+					|| !PlayerUtil::checkPosition(Universe::current(), $galaxy, $system, $planet)) {
 					continue;
 				}
 
                 $sql = "INSERT INTO %%SHORTCUTS%% SET ownerID = :userID, name = :name, galaxy = :galaxy, system = :system, planet = :planet, type = :type;";
                 $db->insert($sql, array(
                     ':userID'   => $USER['id'],
-                    ':name'     => $planetData['name'],
-                    ':galaxy'   => $planetData['galaxy'],
-                    ':system'   => $planetData['system'],
-                    ':planet'   => $planetData['planet'],
-                    ':type'     => $planetData['type']
+                    ':name'     => $name,
+                    ':galaxy'   => $galaxy,
+                    ':system'   => $system,
+                    ':planet'   => $planet,
+                    ':type'     => $type
                 ));
-			} elseif(empty($planetData['name'])) {
+			} elseif($name === '') {
 				$sql = "DELETE FROM %%SHORTCUTS%% WHERE shortcutID = :shortcutID AND ownerID = :userID;";
                 $db->delete($sql, array(
                     ':shortcutID'   => $ID,
                     ':userID'       => $USER['id']
                 ));
             } else {
-				$planetData['ownerID']		= $USER['id'];
-				$planetData['shortcutID']		= $ID;
-				if($planetData != $ShortcutUser[$ID]) {
-                    $sql = "UPDATE %%SHORTCUTS%% SET name = :name, galaxy = :galaxy, system = :system, planet = :planet, type = :type WHERE shortcutID = :shortcutID AND ownerID = :userID;";
-                    $db->update($sql, array(
-                        ':userID'   => $USER['id'],
-                        ':name'     => $planetData['name'],
-                        ':galaxy'   => $planetData['galaxy'],
-                        ':system'   => $planetData['system'],
-                        ':planet'   => $planetData['planet'],
-                        ':type'     => $planetData['type'],
-                        ':shortcutID'   => $ID
-                    ));
-                }
+				if($galaxy < 1 || $system < 1 || $planet < 1
+					|| !PlayerUtil::checkPosition(Universe::current(), $galaxy, $system, $planet)) {
+					continue;
+				}
+
+                $sql = "UPDATE %%SHORTCUTS%% SET name = :name, galaxy = :galaxy, system = :system, planet = :planet, type = :type WHERE shortcutID = :shortcutID AND ownerID = :userID;";
+                $db->update($sql, array(
+                    ':userID'   => $USER['id'],
+                    ':name'     => $name,
+                    ':galaxy'   => $galaxy,
+                    ':system'   => $system,
+                    ':planet'   => $planet,
+                    ':type'     => $type,
+                    ':shortcutID'   => $ID
+                ));
 			}
 		}
 		
@@ -299,7 +327,7 @@ class ShowFleetStep1Page extends AbstractGamePage
                 ':targetType' => (($targetPlanetType == 2) ? 1 : $targetPlanetType),
             ));
 
-            if ($targetPlanetType == 3 && !isset($planetData))
+            if ($targetPlanetType == 3 && empty($planetData))
 			{
 				$this->sendJSON($LNG['fl_error_no_moon']);
 			}

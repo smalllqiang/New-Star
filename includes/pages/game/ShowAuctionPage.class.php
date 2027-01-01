@@ -34,7 +34,7 @@ class ShowAuctionPage extends AbstractGamePage
 			return;
 		}
         
-        $amount = HTTP::_GP('amount', 0); 
+        $amount = $this->getAmount($Element, 'game.php?page=auction'); 
         
         if(TIMESTAMP <= $USER[$resource[$Element]]){
 			$this->printMessage(''.$LNG['bd_restart_no'].'', true, array('game.php?page=auction', 2));

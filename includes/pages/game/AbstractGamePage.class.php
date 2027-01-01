@@ -476,6 +476,95 @@ abstract class AbstractGamePage
 		$this->tplObj->assign_vars($array, $nocache);
 	}
 
+	/**
+	 * Normalise a list of submitted IDs: only positive integers survive.
+	 *
+	 * @param mixed $values
+	 * @return array
+	 */
+	protected function getIntegerList($values)
+	{
+		$result	= array();
+
+		if(!is_array($values))
+		{
+			return $result;
+		}
+
+		foreach($values as $value)
+		{
+			if(!is_scalar($value))
+			{
+				continue;
+			}
+
+			$value	= (int) $value;
+			if($value > 0)
+			{
+				$result[$value]	= $value;
+			}
+		}
+
+		return array_values($result);
+	}
+
+	/**
+	 * Normalise the keys of a submitted checkbox map.
+	 *
+	 * Forms use names such as messageID[123]=1, so the database ID is the
+	 * array key and the value is only a marker.
+	 *
+	 * @param mixed $values
+	 * @return array
+	 */
+	protected function getIntegerKeys($values)
+	{
+		$result	= array();
+
+		if(!is_array($values))
+		{
+			return $result;
+		}
+
+		foreach(array_keys($values) as $key)
+		{
+			if(!is_scalar($key))
+			{
+				continue;
+			}
+
+			$key	= (int) $key;
+			if($key > 0)
+			{
+				$result[$key]	= $key;
+			}
+		}
+
+		return array_values($result);
+	}
+
+	/**
+	 * Read and validate an "amount" form field for officer/extension offers.
+	 *
+	 * @param int    $Element
+	 * @param string $href
+	 * @return int
+	 */
+	protected function getAmount($Element, $href)
+	{
+		global $pricelist, $LNG;
+
+		$amount	= (int) HTTP::_GP('amount', 0);
+		$max	= isset($pricelist[$Element]['max']) ? (int) $pricelist[$Element]['max'] : 0;
+
+		if($amount < 1 || $amount > $max)
+		{
+			$this->printMessage(''.$LNG['bd_limit'].'', true, array($href, 2));
+		}
+
+		return $amount;
+	}
+
 	protected function display($file) {
 		global $THEME, $LNG, $reslist, $USER;
 

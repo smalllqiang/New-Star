@@ -36,7 +36,7 @@ class ShowOfficierPage extends AbstractGamePage
 			return;
 		}
         
-        $amount = HTTP::_GP('amount', 0);
+        $amount = $this->getAmount($Element, 'game.php?page=officier');
 		$USER[$resource[$Element]]	+= $amount;
         
         $href = 'game.php?page=officier'; 

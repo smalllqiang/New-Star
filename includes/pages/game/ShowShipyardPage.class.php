@@ -40,6 +40,13 @@ class ShowShipyardPage extends AbstractGamePage
 		
 		foreach ($CancelArray as $Auftr)
 		{
+			if(!is_scalar($Auftr))
+			{
+				continue;
+			}
+
+			$Auftr = (int) $Auftr;
+
 			if(!isset($ElementQueue[$Auftr])) {
 				continue;
 			}
@@ -126,6 +133,9 @@ class ShowShipyardPage extends AbstractGamePage
 
 		foreach($fmenge as $Element => $Count)
 		{
+			$Element	= (int) $Element;
+			$Count		= is_numeric($Count) ? round($Count) : 0;
+
 			if(empty($Count)
 				|| !in_array($Element, array_merge($reslist['fleet'], $reslist['defense'], $reslist['missile']))
 				|| !BuildFunctions::isTechnologieAccessible($USER, $PLANET, $Element, array())
@@ -134,7 +144,6 @@ class ShowShipyardPage extends AbstractGamePage
 			}
 			
 			$MaxElements 	= BuildFunctions::getMaxConstructibleElements($USER, $PLANET, $Element);
-			$Count			= is_numeric($Count) ? round($Count) : 0;
 			$Count 			= max(min($Count, Config::get()->max_fleet_per_build), 0);
 			$Count 			= min($Count, $MaxElements);
 			

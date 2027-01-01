@@ -34,7 +34,7 @@ class ShowMineralsPage extends AbstractGamePage
 			return;
 		}
         
-        $amount = HTTP::_GP('amount', 0); 
+        $amount = $this->getAmount($Element, 'game.php?page=minerals'); 
         
         if($amount > $USER[$resource[$Element]]){
 			$this->printMessage(''.$LNG['bd_notres'].'', true, array('game.php?page=minerals', 2));

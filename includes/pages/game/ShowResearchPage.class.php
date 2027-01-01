@@ -280,7 +280,8 @@ class ShowResearchPage extends AbstractGamePage
 	{
 		if($this->bOnInsert==FALSE)
 		{
-			$this->build_anz=$lvlup - $levelToBuildInFo;
+			$this->build_anz = (int) $lvlup - (int) $levelToBuildInFo;
+			$this->build_anz = min($this->build_anz, 1000);
 			if($this->build_anz>=1 )
 			{
 				$this->bOnInsert=TRUE;
@@ -363,6 +364,18 @@ class ShowResearchPage extends AbstractGamePage
 			{
 				return false;
 			}
+
+			$costLevel = $AddMode ? $BuildLevel - 1 : $BuildLevel + 1;
+			$costResources	= BuildFunctions::getElementPrice($USER, $PLANET, $elementId, !$AddMode, $costLevel);
+			if(!BuildFunctions::isElementBuyable($USER, $PLANET, $elementId, $costResources))
+			{
+				return false;
+			}
+
+			if(isset($costResources[901])) { $PLANET[$resource[901]]	-= $costResources[901]; }
+			if(isset($costResources[902])) { $PLANET[$resource[902]]	-= $costResources[902]; }
+			if(isset($costResources[903])) { $PLANET[$resource[903]]	-= $costResources[903]; }
+			if(isset($costResources[921])) { $USER[$resource[921]]		-= $costResources[921]; }
 				
 			$elementTime    			= BuildFunctions::getBuildingTime($USER, $PLANET, $elementId, NULL, !$AddMode, $BuildLevel);
 			

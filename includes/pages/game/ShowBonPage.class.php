@@ -34,7 +34,7 @@ class ShowBonPage extends AbstractGamePage
 			return;
 		}
         
-        $amount = HTTP::_GP('amount', 0); 
+        $amount = $this->getAmount($Element, 'game.php?page=bon'); 
         
         if(TIMESTAMP <= $USER[$resource[$Element]]){
 			$this->printMessage(''.$LNG['bd_restart_no'].'', true, array('game.php?page=bon', 2));

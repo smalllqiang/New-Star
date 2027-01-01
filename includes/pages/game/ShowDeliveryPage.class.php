@@ -30,10 +30,10 @@ class ShowDeliveryPage extends AbstractGamePage
 	{
 		global $USER, $PLANET, $resource, $pricelist, $reslist, $CONF, $LNG;
 		
-		$Plnets_target		= HTTP::_GP('palanets', array());
-		$r901		        = HTTP::_GP('r901', 0);
-		$r902		        = HTTP::_GP('r902', 0);
-		$r903		        = HTTP::_GP('r903', 0);
+		$Plnets_target		= $this->getIntegerList(HTTP::_GP('palanets', array()));
+		$r901		        = max(0, (int) HTTP::_GP('r901', 0));
+		$r902		        = max(0, (int) HTTP::_GP('r902', 0));
+		$r903		        = max(0, (int) HTTP::_GP('r903', 0));
 		
 		if (empty($Plnets_target))
 		$this->printMessage(''.$LNG['rd_planet_no'].'',true,  array("game.php?page=delivery", 2));
@@ -50,19 +50,24 @@ class ShowDeliveryPage extends AbstractGamePage
 			
 			if(0 != $GLOBALS['DATABASE']->countquery("SELECT count(*) FROM ".FLEETS." WHERE `fleet_start_time` > ".TIMESTAMP." AND (`fleet_mission` = 1 OR `fleet_mission` = 6) AND `fleet_mess` = 0 AND `fleet_owner` <> ".$USER['id']." AND `fleet_end_id` = ".$planetID.";"))
 				continue;
+
+			$planeta 			= PlayerUtil::getOwnedPlanet($planetID, $USER['id']);
+			if(empty($planeta))
+				continue;
 				
 			$activeSlots		+= 1;
 			if($activeSlots > $maxSlots)
                 break;
 			
-        if($r901 > $PLANET[$resource['901']])
-			FleetFunctions::GotoFleetPage();
-		if($r902 > $PLANET[$resource['902']])
-			FleetFunctions::GotoFleetPage();
-		if($r903 > $PLANET[$resource['903']])
-			FleetFunctions::GotoFleetPage(19);
-			
-			$planeta 			= $GLOBALS['DATABASE']->uniquequery("SELECT * FROM ".PLANETS." WHERE id = ".$planetID.";");			
+			if($r901 > $PLANET[$resource['901']])
+				FleetFunctions::GotoFleetPage();
+			if($r902 > $PLANET[$resource['902']])
+				FleetFunctions::GotoFleetPage();
+			if($r903 > $PLANET[$resource['903']])
+				FleetFunctions::GotoFleetPage(19);
+
+			if($USER[$resource[922]] < 30)
+				continue;
 			
 			$global_resours		= $r901 + $r902 + $r903;
 			
@@ -127,8 +132,6 @@ class ShowDeliveryPage extends AbstractGamePage
 			
 			$shipID				         = array_keys($fleetArray);
             
-            if($USER[$resource[922]] < 30)
-				continue;
 			$USER[$resource[922]]       -= 30;
             
 			$PLANET[$resource[217]]     -=$ev_count;

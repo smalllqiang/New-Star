@@ -34,7 +34,7 @@ class ShowIdeologiesPage extends AbstractGamePage
 			return;
 		}
         
-        $amount = HTTP::_GP('amount', 0);
+        $amount = $this->getAmount($Element, 'game.php?page=ideologies');
 		$USER[$resource[$Element]]	+= $amount;
         
         $href = 'game.php?page=ideologies'; 

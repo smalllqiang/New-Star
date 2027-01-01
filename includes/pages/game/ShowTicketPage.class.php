@@ -73,8 +73,8 @@ class ShowTicketPage extends AbstractGamePage
 	{
 		global $USER, $LNG;
 				
-		$ticketID	= HTTP::_GP('id', 0);
-		$categoryID	= HTTP::_GP('category', 0);
+		$ticketID	= (int) HTTP::_GP('id', 0);
+		$categoryID	= (int) HTTP::_GP('category', 0);
 		$message	= HTTP::_GP('message', '', true);
 		$subject	= HTTP::_GP('subject', '', true);
 		
@@ -88,6 +88,15 @@ class ShowTicketPage extends AbstractGamePage
 
 		if(empty($ticketID))
 		{
+			$categoryList = $this->ticketObj->getCategoryList();
+			if(!array_key_exists($categoryID, $categoryList))
+			{
+				$this->printMessage($LNG['invalid_action'], array(array(
+					'label'	=> $LNG['sys_back'],
+					'url'	=> 'game.php?page=ticket'
+				)));
+			}
+
 			if(empty($subject))
 			{
 				$this->printMessage($LNG['ti_error_no_subject'], array(array(
@@ -100,10 +109,19 @@ class ShowTicketPage extends AbstractGamePage
 		} else {
 			$db = Database::get();
 
-			$sql = "SELECT status FROM %%TICKETS%% WHERE ticketID = :ticketID;";
+			$sql = "SELECT status FROM %%TICKETS%% WHERE ticketID = :ticketID AND ownerID = :userID;";
 			$ticketStatus = $db->selectSingle($sql, array(
-				':ticketID'	=> $ticketID
+				':ticketID'	=> $ticketID,
+				':userID'	=> $USER['id']
 			), 'status');
+
+			if($ticketStatus === null || $ticketStatus === false)
+			{
+				$this->printMessage($LNG['ti_not_exist'], array(array(
+					'label'	=> $LNG['sys_back'],
+					'url'	=> 'game.php?page=ticket'
+				)));
+			}
 
 			if ($ticketStatus == 2)
 			{
@@ -123,11 +141,12 @@ class ShowTicketPage extends AbstractGamePage
 
 		$db = Database::get();
 
-		$ticketID			= HTTP::_GP('id', 0);
+		$ticketID			= (int) HTTP::_GP('id', 0);
 
-		$sql = "SELECT a.*, t.categoryID, t.status FROM %%TICKETS_ANSWER%% a INNER JOIN %%TICKETS%% t USING(ticketID) WHERE a.ticketID = :ticketID ORDER BY a.answerID;";
+		$sql = "SELECT a.*, t.categoryID, t.status FROM %%TICKETS_ANSWER%% a INNER JOIN %%TICKETS%% t USING(ticketID) WHERE a.ticketID = :ticketID AND t.ownerID = :userID ORDER BY a.answerID;";
 		$answerResult = $db->select($sql, array(
-			':ticketID'	=> $ticketID
+			':ticketID'	=> $ticketID,
+			':userID'	=> $USER['id']
 		));
 
 		$answerList			= array();

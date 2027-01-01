@@ -138,16 +138,49 @@ class ShowMarketPage extends AbstractGamePage
         
 		$db				= Database::get();
 		$lot		    = array();
-		$price          = HTTP::_GP('price',0);
-        $class          = HTTP::_GP('class',0);
+		$price          = (int) HTTP::_GP('price',0);
+        $class          = (int) HTTP::_GP('class',0);
+
+		if($price < 1 || !in_array($class, array(1, 2, 3, 4, 5), true))
+		{
+			$this->printMessage($LNG['market_indicated'], array(array( 
+                'label'	=> $LNG['sys_forward'],
+                'url'	=> 'game.php?page=market'
+			)));
+		}
         
 		$add_lot = array_diff(array_merge($reslist['resstype'][1], $reslist['fleet'], $reslist['defense']), $reslist['not_market_send']);
+		$planetLots = array();
 		
 		foreach ($add_lot as $id => $lotID)
 		{
 			$amount						 = max(0, floor(HTTP::_GP('lot'.$lotID, 0.0, 0.0)));
 			if ($amount < 1) continue;
 			if ($amount > $PLANET[$resource[$lotID]]) continue;
+			$planetLots[$lotID] = $amount;
+		}
+
+		$add_lot = array_diff(array_merge($reslist['ars']), $reslist['not_market_send']);
+		$userLots = array();
+		
+		foreach ($add_lot as $id => $lotID)
+		{
+			$amount	= max(0, floor(HTTP::_GP('lot'.$lotID, 0.0, 0.0)));
+			if ($amount < 1) continue;
+			if ($amount > $USER[$resource[$lotID]]) continue;
+			$userLots[$lotID] = $amount;
+		}
+
+		if(empty($planetLots) && empty($userLots))
+		{
+			$this->printMessage($LNG['market_not_res'], array(array( 
+                'label'	=> $LNG['sys_forward'],
+                'url'	=> 'game.php?page=market'
+			)));
+		}
+
+		foreach ($planetLots as $lotID => $amount)
+		{
 			$lot[]	= $lotID.','.floatToString($amount);
 			$PLANET[$resource[$lotID]]	-= $amount;
 			
@@ -161,13 +194,8 @@ class ShowMarketPage extends AbstractGamePage
 			));
 		}
         
-        $add_lot = array_diff(array_merge($reslist['ars']), $reslist['not_market_send']);
-        
-        foreach ($add_lot as $id => $lotID)
+		foreach ($userLots as $lotID => $amount)
 		{
-			$amount	= max(0, floor(HTTP::_GP('lot'.$lotID, 0.0, 0.0)));
-			if ($amount < 1) continue;
-			if ($amount > $USER[$resource[$lotID]]) continue;
 			$lot[]	= $lotID.','.floatToString($amount);
 			$USER[$resource[$lotID]]	-= $amount;
 			
@@ -181,7 +209,7 @@ class ShowMarketPage extends AbstractGamePage
 			));
 		}
 		
-		if (empty($lot) || $price == 0){
+		if (empty($lot)){
 			$this->printMessage($LNG['market_indicated'], array(array( 
                 'label'	=> $LNG['sys_forward'],
                 'url'	=> 'game.php?page=market'
@@ -209,15 +237,37 @@ class ShowMarketPage extends AbstractGamePage
 		global $PLANET, $USER, $LNG, $resource, $reslist, $resglobal;
         
 		$db				= Database::get();
-		$id	            = HTTP::_GP('id', 0);
+		$id	            = (int) HTTP::_GP('id', 0);
 		$selling        = $db->selectSingle("SELECT * FROM %%MARKET%% WHERE id = :ID;", array(':ID' => $id));
+
+		if(empty($selling) || (int) $selling['id_owner'] == (int) $USER['id'] || (int) $selling['price'] < 1)
+		{
+			$this->printMessage($LNG['market_not_lot'], array(array( 
+                'label'	=> $LNG['sys_forward'],
+                'url'	=> 'game.php?page=market')
+            ));
+		}
 		
 		if($USER[$resource[$resglobal['market_res']]] < $selling['price']){
             $this->printMessage($LNG['market_not_enough_money'], array(array( 
                 'label'	=> $LNG['sys_forward'],
                 'url'	=> 'game.php?page=market')
             ));
-        }else{		
+        }else{
+			$sql = "DELETE FROM %%MARKET%% WHERE id = :lotId AND id_owner = :ownerId;";
+			$db->delete($sql, array(
+				':lotId'	=> $selling['id'],
+				':ownerId'	=> $selling['id_owner']
+			));
+
+			if($db->rowCount() < 1)
+			{
+				$this->printMessage($LNG['market_not_lot'], array(array( 
+					'label'	=> $LNG['sys_forward'],
+					'url'	=> 'game.php?page=market')
+				));
+			}
+
 			$sell_lot = explode(';', $selling['lot']);
 			
             foreach ($sell_lot as $sell => $id)
@@ -260,11 +310,6 @@ class ShowMarketPage extends AbstractGamePage
                 ':amount'=> $selling['price']
             ));
         
-            $sql = "DELETE FROM %%MARKET%% WHERE id = :lotId;";
-            $db->delete($sql, array(
-                ':lotId'	=> $selling['id']
-            ));
-        
             $this->printMessage($LNG['market_buy'], array(array( 
                 'label'	=> $LNG['sys_forward'],
                 'url'	=> 'game.php?page=market')
@@ -277,8 +322,31 @@ class ShowMarketPage extends AbstractGamePage
 		global  $PLANET,$USER, $LNG, $resource, $reslist;
 		
         $db			= Database::get();
-		$id	        = HTTP::_GP('id', 0);
+		$id	        = (int) HTTP::_GP('id', 0);
 		$cancel     = $db->selectSingle("SELECT * FROM %%MARKET%% WHERE id = :ID;", array(':ID' => $id));
+
+		if(empty($cancel) || (int) $cancel['id_owner'] != (int) $USER['id'])
+		{
+			$this->printMessage($LNG['market_not_lot'], array(array( 
+                'label'	=> $LNG['sys_forward'],
+                'url'	=> 'game.php?page=market')
+            ));
+		}
+
+		$sql = "DELETE FROM %%MARKET%% WHERE id = :lotId AND id_owner = :ownerId;";
+		$db->delete($sql, array(
+			':lotId'	=> $cancel['id'],
+			':ownerId'	=> $USER['id']
+		));
+
+		if($db->rowCount() < 1)
+		{
+			$this->printMessage($LNG['market_not_lot'], array(array( 
+				'label'	=> $LNG['sys_forward'],
+				'url'	=> 'game.php?page=market')
+			));
+		}
+
 		$cancel_lot = explode(';', $cancel['lot']);
 		
 		foreach ($cancel_lot as $sell => $id)
@@ -312,11 +380,6 @@ class ShowMarketPage extends AbstractGamePage
                 ));
             }
 		}	
-        
-		$sql = "DELETE FROM %%MARKET%% WHERE id = :lotId;";
-		$db->delete($sql, array(
-			':lotId'	=> $cancel['id']
-		));
         
 		$this->printMessage($LNG['market_take_off'], array(array( 
 			'label'	=> $LNG['sys_forward'],

@@ -46,13 +46,15 @@ class ShowBuyBuildPage extends AbstractGamePage
         $Elements = $reslist['allow'][$PLANET['planet_type']];
         $CurrentMaxFields  	= CalculateMaxPlanetFields($PLANET);
         //Проверка на цену покупки
-		$Element			= HTTP::_GP('Element', 0);
-		if($Element == 0){
+		$Element			= (int) HTTP::_GP('Element', 0);
+		if($Element == 0 || !in_array($Element, $Elements, true) || in_array($Element, $reslist['not_bought'], true)
+			|| !BuildFunctions::isTechnologieAccessible($USER, $PLANET, $Element, array())){
 			$this->printMessage(''.$LNG['bd_limit'].'',true, array('game.php?page=buyBuild', 2));	
         }
         //Проверка на колличество покупки
-		$Count			= max(0, round(HTTP::_GP('count', 0.0)));
-        if($Count == 0){
+		$Count			= max(0, (int) round(HTTP::_GP('count', 0.0)));
+		$MaxLevel		= max(0, (int) $pricelist[$Element]['max'] - (int) $PLANET[$resource[$Element]]);
+        if($Count == 0 || $Count > $MaxLevel){
             $this->printMessage(''.$LNG['bd_limit'].'',true, array('game.php?page=buyBuild', 2));	
         }
         //Цена
@@ -64,7 +66,7 @@ class ShowBuyBuildPage extends AbstractGamePage
 			return;
 		}
         //Ограничение по технологиям и $reslist
-		if(!empty($Element) && in_array($Element, $Elements) && BuildFunctions::isTechnologieAccessible($USER, $PLANET, $Element, array()) && in_array($Element, $Elements) || in_array($Element, $reslist['not_bought']))
+		if(in_array($Element, $Elements, true))
 		{ 
             //Нехватка ресурса.
 			if($USER[$resource[$resglobal['buy_instantly']]] < $cost )

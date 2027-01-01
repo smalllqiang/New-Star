@@ -52,6 +52,11 @@ class HTTP {
 			return $default;
 		}
 
+		if(is_array($_REQUEST[$name]) !== is_array($default))
+		{
+			return $default;
+		}
+
 		if(is_float($default) || $highnum)
 		{
 			return (float) $_REQUEST[$name];

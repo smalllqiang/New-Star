@@ -56,6 +56,8 @@ class ShowAlliancePage extends AbstractGamePage
 		global $USER;
 		$db	= Database::get();
 
+		$this->rights	= array_combine($this->availableRanks, array_fill(0, count($this->availableRanks), false));
+
 		$sql	= 'SELECT * FROM %%ALLIANCE%% WHERE id = :allianceId;';
 		$this->allianceData = $db->selectSingle($sql, array(
 			':allianceId'	=> $allianceId
@@ -71,10 +73,6 @@ class ShowAlliancePage extends AbstractGamePage
 					':allianceId'		=> $allianceId,
 					':ally_rank_id'		=> $USER['ally_rank_id'],
 				));
-			}
-
-			if(!isset($this->rights)) {
-				$this->rights	= array_combine($this->availableRanks, array_fill(0, count($this->availableRanks), false));
 			}
 
 			if(isset($this->tplObj))
@@ -236,27 +234,48 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $LNG, $USER;
 
-		if($this->hasApply) {
+		if($this->hasAlliance || $this->hasApply) {
 			$this->redirectToHome();
 		}
 
 		$text		= HTTP::_GP('text' , '', true);
-		$allianceId	= HTTP::_GP('id', 0);
+		$allianceId	= (int) HTTP::_GP('id', 0);
 
 		$db 	= Database::get();
-		$sql	= "SELECT ally_tag, ally_request, ally_request_notallow FROM %%ALLIANCE%% WHERE id = :allianceId AND ally_universe = :universe;";
+		$sql	= "SELECT ally_tag, ally_request, ally_request_notallow, ally_members, ally_max_members, ally_request_min_points FROM %%ALLIANCE%% WHERE id = :allianceId AND ally_universe = :universe;";
 		$allianceResult = $db->selectSingle($sql, array(
 			':allianceId'	=> $allianceId,
 			':universe'     => Universe::current()
 		));
 
-		if (!isset($allianceResult)) {
+		if (empty($allianceResult)) {
 			$this->redirectToHome();
 		}
 
 		if($allianceResult['ally_request_notallow'] == 1)
 		{
 			$this->printMessage($LNG['al_alliance_closed'], array(array(
+				'label'	=> $LNG['sys_forward'],
+				'url'	=> '?page=alliance'
+			)));
+		}
+
+		if((int) $allianceResult['ally_members'] >= (int) $allianceResult['ally_max_members'])
+		{
+			$this->printMessage($LNG['al_alliance_closed'], array(array(
+				'label'	=> $LNG['sys_forward'],
+				'url'	=> '?page=alliance'
+			)));
+		}
+
+		$sql = 'SELECT total_points FROM %%STATPOINTS%% WHERE id_owner = :userId AND stat_type = 1;';
+		$userPoints = $db->selectSingle($sql, array(
+			':userId'	=> $USER['id']
+		), 'total_points');
+
+		if((int) $userPoints < (int) $allianceResult['ally_request_min_points'])
+		{
+			$this->printMessage(sprintf($LNG['al_requests_min_points'], pretty_number($allianceResult['ally_request_min_points'])), array(array(
 				'label'	=> $LNG['sys_forward'],
 				'url'	=> '?page=alliance'
 			)));
@@ -321,7 +340,7 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $USER, $LNG;
 
-		if($this->hasApply) {
+		if($this->hasAlliance || $this->hasApply) {
 			$this->redirectToHome();
 		}
 		$sql	= 'SELECT total_points
@@ -568,7 +587,7 @@ class ShowAlliancePage extends AbstractGamePage
 	public function memberList()
 	{
 		global $USER, $LNG;
-		if (!$this->rights['MEMBERLIST']) {
+		if (!$this->hasAlliance || !$this->rights['MEMBERLIST']) {
 			$this->redirectToHome();
 		}
 
@@ -621,7 +640,20 @@ class ShowAlliancePage extends AbstractGamePage
 
 	public function close()
 	{
-		global $USER;
+		global $USER, $LNG;
+
+		if(!$this->hasAlliance)
+		{
+			$this->redirectToHome();
+		}
+
+		if($this->allianceData['ally_owner'] == $USER['id'])
+		{
+			$this->printMessage($LNG['invalid_action'], array(array(
+				'label'	=> $LNG['sys_back'],
+				'url'	=> 'game.php?page=alliance'
+			)));
+		}
 
 		$db = Database::get();
 
@@ -647,7 +679,7 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $LNG, $USER;
 
-		if (!$this->rights['ROUNDMAIL'])
+		if (!$this->hasAlliance || !$this->rights['ROUNDMAIL'])
 			$this->redirectToHome();
 
 		$action	= HTTP::_GP('action', '');
@@ -714,10 +746,10 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $PLANET, $USER, $reslist, $resource, $pricelist, $LNG;
         
-        if (!$this->rights['ADMIN']) {
+        if (!$this->hasAlliance || !$this->rights['ADMIN']) {
 			$this->redirectToHome();
 		}
-		
+
 		$costResources		= BuildFunctions::getElementPrice($this->allianceData, $this->allianceData, $Element);
 			
 		if (!BuildFunctions::isTechnologieAccessible($this->allianceData, $this->allianceData, $Element, array()) 
@@ -726,18 +758,13 @@ class ShowAlliancePage extends AbstractGamePage
 			return;
 		}
         
-        $amount = HTTP::_GP('amount', 0);
-		$this->allianceData[$resource[$Element]]	+= $amount;
-        
         $href = 'game.php?page=alliance&mode=development'; 
-        
-        if (($pricelist[$Element]['max']) < $this->allianceData[$resource[$Element]]){
-            $this->printMessage("".$LNG['bd_maxlevel']."", true, array($href, 2));
-        }
-        
-        if($amount > $pricelist[$Element]['max']){
+        $amount = (int) HTTP::_GP('amount', 1);
+        if($amount < 1 || ($this->allianceData[$resource[$Element]] + $amount) > $pricelist[$Element]['max']){
             $this->printMessage(''.$LNG['bd_limit'].'',true, array($href, 2));	
         }
+
+		$this->allianceData[$resource[$Element]]	+= $amount;
         
         foreach(array_merge($reslist['resstype'][1],$reslist['resstype'][3]) as $resPM)
         {
@@ -786,6 +813,11 @@ class ShowAlliancePage extends AbstractGamePage
     public function development()
 	{
         global $USER, $PLANET, $resource, $reslist, $LNG, $pricelist, $requeriments;
+
+        if(!$this->hasAlliance)
+        {
+            $this->redirectToHome();
+        }
         
         $resourceStorage	= array();
         $working_array = array_merge($reslist['resstype'][1],$reslist['resstype'][3]);
@@ -796,9 +828,9 @@ class ShowAlliancePage extends AbstractGamePage
             $resourceStorage[$resourceID]['current']		    = $this->allianceData[$resource[$resourceID]];
         }
 		
-		$updateID	  = HTTP::_GP('id', 0);
+		$updateID	  = (int) HTTP::_GP('id', 0);
         
-		if(in_array($updateID, $reslist['alliance'])) {
+		if($_SERVER['REQUEST_METHOD'] === 'POST' && empty($USER['urlaubs_modus']) && in_array($updateID, $reslist['alliance'])) {
 			$this->Update($updateID);
 		}
 		
@@ -842,6 +874,11 @@ class ShowAlliancePage extends AbstractGamePage
     function storage()
 	{
 		global $USER, $PLANET, $LNG, $reslist, $resource;
+
+        if(!$this->hasAlliance)
+        {
+            $this->redirectToHome();
+        }
         
         $resourceStorage	= array();
         $working_array = array_merge($reslist['resstype'][1],$reslist['resstype'][3]);
@@ -864,6 +901,11 @@ class ShowAlliancePage extends AbstractGamePage
     function put()
 	{
 		global $USER, $PLANET, $LNG, $reslist, $resource;	
+
+        if(!$this->hasAlliance)
+        {
+            $this->redirectToHome();
+        }
 
         $resourceStorage	= array();
         $working_array = array_merge($reslist['resstype'][1],$reslist['resstype'][3]);
@@ -889,6 +931,10 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $USER, $PLANET, $LNG, $reslist, $resource;
 		
+		if (!$this->hasAlliance) {
+			$this->redirectToHome();
+		}
+
 		if ($USER['ally_put'] > TIMESTAMP) {
 			$this->redirectToHome();
 		}
@@ -957,7 +1003,7 @@ class ShowAlliancePage extends AbstractGamePage
 
         Database::get()->update($sql, array(
             ':newPost'	=> $time,
-            ':userId'	=> $this->allianceData['id']
+            ':userId'	=> $USER['id']
         ));
 
         foreach($working_array as $resourceID)
@@ -980,7 +1026,7 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $USER, $PLANET, $LNG, $reslist, $resource;
         
-		if (!$this->rights['BANK'] || $USER['ally_vlyat'] > TIMESTAMP) {
+		if (!$this->hasAlliance || !$this->rights['BANK'] || $USER['ally_vlyat'] > TIMESTAMP) {
 			$this->redirectToHome();
 		} 
         
@@ -1009,7 +1055,7 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $USER, $PLANET, $LNG, $reslist, $resource;
 		
-		if (!$this->rights['BANK'] || $USER['ally_vlyat'] > TIMESTAMP) {
+		if (!$this->hasAlliance || !$this->rights['BANK'] || $USER['ally_vlyat'] > TIMESTAMP) {
 			$this->redirectToHome();
 			return;
 		} 
@@ -1074,7 +1120,7 @@ class ShowAlliancePage extends AbstractGamePage
 
         Database::get()->update($sql, array(
             ':newPost'	=> $time,
-            ':userId'	=> $this->allianceData['id']
+            ':userId'	=> $USER['id']
         ));
 
         foreach($working_array as $resourceID)
@@ -1097,7 +1143,7 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $USER, $PLANET, $LNG, $reslist, $resource;
         
-		if (!$this->rights['ADMIN']) {
+		if (!$this->hasAlliance || !$this->rights['ADMIN']) {
 			$this->redirectToHome();
 		}
 		
@@ -1136,18 +1182,32 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $USER, $PLANET, $LNG, $reslist, $resource;
 		
-		if ($this->allianceData['ally_owner'] != $USER['id']) {
+		if (!$this->hasAlliance || !$this->rights['ADMIN'] || $this->allianceData['ally_owner'] != $USER['id']) {
 			$this->redirectToHome();
 		}
         
         $working_array = $reslist['resstype'][1];
         $res           = array();
         $total         = 0;
-        $id_p	       = max(0, HTTP::_GP('id_u', 0));
+        $id_p	       = max(0, (int) HTTP::_GP('id_u', 0));
         
         if($id_p == 0){
 			$this->printMessage(''.$LNG['al_storage_msg_coordinates'].'', true, array("?page=alliance&amp;mode=issue", 2));
         }
+
+		$targetPlanet = Database::get()->selectSingle(
+			'SELECT p.id FROM %%PLANETS%% p INNER JOIN %%USERS%% u ON u.id = p.id_owner WHERE p.id = :planetId AND u.ally_id = :allianceId AND p.destruyed = 0;',
+			array(
+				':planetId'		=> $id_p,
+				':allianceId'	=> $this->allianceData['id']
+			),
+			'id'
+		);
+
+		if(empty($targetPlanet))
+		{
+			$this->printMessage(''.$LNG['al_storage_msg_coordinates'].'', true, array("?page=alliance&amp;mode=issue", 2));
+		}
         
         foreach($working_array as $resourceID)
         {
@@ -1207,10 +1267,15 @@ class ShowAlliancePage extends AbstractGamePage
 	{
 		global $LNG;
 
+		if(!$this->hasAlliance)
+		{
+			$this->redirectToHome();
+		}
+
 		$action		= HTTP::_GP('action', 'overview');
 		$methodName	= 'admin'.ucwords($action);
 
-		if(!is_callable(array($this, $methodName))) {
+		if($action === '' || strcasecmp($methodName, 'admin') === 0 || !is_callable(array($this, $methodName))) {
 			ShowErrorPage::printError($LNG['page_doesnt_exist']);
 		}
 
@@ -1220,6 +1285,12 @@ class ShowAlliancePage extends AbstractGamePage
 	protected function adminOverview()
 	{
 		global $LNG;
+
+		if(!$this->rights['ADMIN'])
+		{
+			$this->redirectToHome();
+		}
+
 		$send 		= HTTP::_GP('send', 0);
 		$textMode  	= HTTP::_GP('textMode', 'external');
 
@@ -1230,15 +1301,37 @@ class ShowAlliancePage extends AbstractGamePage
 			$this->allianceData['ally_owner_range'] 		= HTTP::_GP('owner_range', '', true);
 			$this->allianceData['ally_web'] 				= filter_var(HTTP::_GP('web', ''), FILTER_VALIDATE_URL);
 			$this->allianceData['ally_image'] 				= filter_var(HTTP::_GP('image', ''), FILTER_VALIDATE_URL);
-			$this->allianceData['ally_request_notallow'] 	= HTTP::_GP('request_notallow', 0);
-			$this->allianceData['ally_max_members'] 		= max(HTTP::_GP('ally_max_members', ''), $this->allianceData['ally_members']);
-			$this->allianceData['ally_request_min_points']  = HTTP::_GP('request_min_points', 0);
-			$this->allianceData['ally_stats'] 				= HTTP::_GP('stats', 0);
-			$this->allianceData['ally_diplo'] 				= HTTP::_GP('diplo', 0);
-			$this->allianceData['ally_events'] 				= implode(',', HTTP::_GP('events', array(0)));
+			$this->allianceData['ally_request_notallow'] 	= (int) HTTP::_GP('request_notallow', 0) === 1 ? 1 : 0;
+			$this->allianceData['ally_max_members'] 		= max((int) HTTP::_GP('ally_max_members', $this->allianceData['ally_members']), (int) $this->allianceData['ally_members']);
+			$this->allianceData['ally_request_min_points']  = max(0, (int) HTTP::_GP('request_min_points', 0));
+			$this->allianceData['ally_stats'] 				= (int) HTTP::_GP('stats', 0) === 1 ? 1 : 0;
+			$this->allianceData['ally_diplo'] 				= (int) HTTP::_GP('diplo', 0) === 1 ? 1 : 0;
+			$events	= HTTP::_GP('events', array(0));
+			if(!is_array($events))
+			{
+				$events = array(0);
+			}
+			$events = array_values(array_unique(array_map('intval', $events)));
+			$this->allianceData['ally_events'] 				= implode(',', $events);
 
 			$new_ally_tag 	= HTTP::_GP('ally_tag', $this->allianceData['ally_tag'], UTF8_SUPPORT);
 			$new_ally_name	= HTTP::_GP('ally_name', $this->allianceData['ally_name'], UTF8_SUPPORT);
+
+			if(!empty($new_ally_tag) && !PlayerUtil::isNameValid($new_ally_tag))
+			{
+				$this->printMessage($LNG['al_newname_specialchar'], array(array(
+					'label'	=> $LNG['sys_back'],
+					'url'	=> 'game.php?page=alliance&mode=admin'
+				)));
+			}
+
+			if(!empty($new_ally_name) && !PlayerUtil::isNameValid($new_ally_name))
+			{
+				$this->printMessage($LNG['al_newname_specialchar'], array(array(
+					'label'	=> $LNG['sys_back'],
+					'url'	=> 'game.php?page=alliance&mode=admin'
+				)));
+			}
 
 			if(!empty($new_ally_tag) && $this->allianceData['ally_tag'] != $new_ally_tag)
 			{
@@ -1445,9 +1538,20 @@ class ShowAlliancePage extends AbstractGamePage
 
 		$db	= Database::get();
 
-		$postleader = HTTP::_GP('newleader', 0);
-		if (!empty($postleader))
+		$postleader = (int) HTTP::_GP('newleader', 0);
+		if ($postleader > 0)
 		{
+			$sql = "SELECT id FROM %%USERS%% WHERE id = :LeaderID AND ally_id = :AllianceID;";
+			$leader = $db->selectSingle($sql, array(
+				':LeaderID'		=> $postleader,
+				':AllianceID'	=> $this->allianceData['id']
+			));
+
+			if(empty($leader) || $postleader == $USER['id'])
+			{
+				$this->redirectToHome();
+			}
+
 			$sql = "SELECT ally_rank_id FROM %%USERS%% WHERE id = :LeaderID;";
 			$Rank = $db->selectSingle($sql, array(
 				':LeaderID'	=> $postleader
@@ -1549,10 +1653,11 @@ class ShowAlliancePage extends AbstractGamePage
 		LEFT JOIN
 			%%USERS%% AS u ON r.userId = u.id
 		WHERE
-			applyID = :applyID;';
+			applyID = :applyID AND allianceId = :allianceId;';
 
 		$applyDetail = $db->selectSingle($sql, array(
-			':applyID'	=> $id
+			':applyID'		=> $id,
+			':allianceId'	=> $this->allianceData['id']
 		));
 
 		if(empty($applyDetail)) {
@@ -1585,19 +1690,35 @@ class ShowAlliancePage extends AbstractGamePage
 
 		$text  		= makebr(HTTP::_GP('text', '', true));
 		$answer		= HTTP::_GP('answer', '');
-		$applyID	= HTTP::_GP('id', 0);
+		$applyID	= (int) HTTP::_GP('id', 0);
 
-		$sql = "SELECT userId FROM %%ALLIANCE_REQUEST%% WHERE applyID = :applyID;";
+		$sql = "SELECT userId FROM %%ALLIANCE_REQUEST%% WHERE applyID = :applyID AND allianceId = :allianceId;";
 		$userId = $db->selectSingle($sql, array(
-			':applyID'	=> $applyID
+			':applyID'		=> $applyID,
+			':allianceId'	=> $this->allianceData['id']
 		), 'userId');
 
 		// only if alliance request still exist
 		if ($userId) {
+			$currentAllyId = $db->selectSingle('SELECT ally_id FROM %%USERS%% WHERE id = :userId;', array(
+				':userId'	=> $userId
+			), 'ally_id');
+
+			if($answer == 'yes' && (int) $currentAllyId !== 0)
+			{
+				$answer = 'no';
+			}
+
+			if($answer == 'yes' && (int) $this->allianceData['ally_members'] >= (int) $this->allianceData['ally_max_members'])
+			{
+				$answer = 'no';
+			}
+
 			if ($answer == 'yes') {
-				$sql = "DELETE FROM %%ALLIANCE_REQUEST%% WHERE applyID = :applyID";
+				$sql = "DELETE FROM %%ALLIANCE_REQUEST%% WHERE applyID = :applyID AND allianceId = :allianceId";
 				$db->delete($sql, array(
-					':applyID'	=> $applyID
+					':applyID'		=> $applyID,
+					':allianceId'	=> $this->allianceData['id']
 				));
 
 				$sql = "UPDATE %%USERS%% SET ally_id = :allianceId, ally_register_time = :time, ally_rank_id = 0 WHERE id = :userId;";
@@ -1634,9 +1755,10 @@ class ShowAlliancePage extends AbstractGamePage
                     ));
                 }
 			} else {
-				$sql = "DELETE FROM %%ALLIANCE_REQUEST%% WHERE applyID = :applyID";
+				$sql = "DELETE FROM %%ALLIANCE_REQUEST%% WHERE applyID = :applyID AND allianceId = :allianceId";
 				$db->delete($sql, array(
-					':applyID'	=> $applyID
+					':applyID'		=> $applyID,
+					':allianceId'	=> $this->allianceData['id']
 				));
 
 				$text		= $LNG['al_hi_the_alliance'] . $this->allianceData['ally_name'] . $LNG['al_has_declined'] . $text;
@@ -1914,7 +2036,12 @@ class ShowAlliancePage extends AbstractGamePage
 
 		$db = Database::get();
 
-		$id	= HTTP::_GP('id', 0);
+		$id	= (int) HTTP::_GP('id', 0);
+
+		if($id == $this->allianceData['ally_owner'])
+		{
+			$this->redirectToHome();
+		}
 
         $sql = "SELECT ally_id FROM %%USERS%% WHERE id = :id;";
         $kickUserAllianceId = $db->selectSingle($sql, array(
@@ -2127,8 +2254,16 @@ class ShowAlliancePage extends AbstractGamePage
 
 		$this->setWindow('ajax');
 
-		$level	= HTTP::_GP('level', 0);
+		$level	= (int) HTTP::_GP('level', 0);
 		$text	= HTTP::_GP('text', '', true);
+
+		if(!in_array($level, array(1, 2, 3, 4, 5, 6), true))
+		{
+			$this->sendJSON(array(
+				'error'		=> true,
+				'message'	=> $LNG['invalid_action'],
+			));
+		}
 
 		if($level == 5)
 		{

@@ -90,7 +90,7 @@ class ShowTraderPage extends AbstractGamePage
 		
 		foreach($tradeResources as $tradeRessID)
 		{
-			if(!isset($getTradeResources[$tradeRessID]))
+			if(!isset($getTradeResources[$tradeRessID]) || !is_scalar($getTradeResources[$tradeRessID]))
 			{
 				continue;
 			}
