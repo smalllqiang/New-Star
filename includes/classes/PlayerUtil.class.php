@@ -600,18 +600,20 @@ class PlayerUtil
 
 	static public function allowPlanetPosition($position, $USER)
 	{
+		$config				= Config::get($USER['universe']);
+		$minPlanetPerTech	= PlayerUtil::minPlanetPerTech($USER);
+		$maxPosition		= (int) $config->max_planets;
 
-        $minPlanetPerTech = PlayerUtil::minPlanetPerTech($USER);
-
-		if($position >= 4 && $position <= 12){
-		    return true;
-        }elseif(($position == 3 && $minPlanetPerTech > 4) || ($position == 13 && $minPlanetPerTech > 4)){
-		    return true;
-        }elseif(($position == 2 && $minPlanetPerTech > 6) || ($position == 14 && $minPlanetPerTech > 6)){
-		    return true;
-        }elseif(($position == 1 && $minPlanetPerTech > 6) || ($position == 14 && $minPlanetPerTech > 15)){
-            return true;
-        }
+		// The middle positions of a solar system are always habitable.
+		if($position >= 4 && $position <= $maxPosition - 3){
+			return true;
+		}elseif(($position == 3 || $position == $maxPosition - 2) && $minPlanetPerTech > 4){
+			return true;
+		}elseif(($position == 2 || $position == $maxPosition - 1) && $minPlanetPerTech > 6){
+			return true;
+		}elseif(($position == 1 || $position == $maxPosition) && $minPlanetPerTech > 6){
+			return true;
+		}
 		return false;
 	}
 
